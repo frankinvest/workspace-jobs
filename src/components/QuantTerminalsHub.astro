@@ -1,0 +1,347 @@
+---
+import aviationData from '../../data/aviation_cycle.json';
+import minbaoData from '../../data/minbao_cycle.json';
+import { computeCycleScore } from '../utils/aviation-quant';
+import { computeMinbaoBetaScore } from '../utils/minbao-quant';
+
+const avBase = aviationData.baseline;
+const avScore = computeCycleScore({
+  fleetGrowthPct: avBase.fleetGrowth10mPct,
+  supplyDemandSpreadPp: avBase.supplyDemandSpreadPp,
+  loadFactorPct: avBase.loadFactorPct,
+  bareFareYoyPct: 3.5,
+  brentUsd: avBase.brentFallbackUsd,
+  usdcnh: avBase.usdcnhFallback,
+  intlRecoveryPct: avBase.intlRecoveryPct,
+  us10yPct: avBase.us10yFallbackPct,
+  windowPhase: 'window',
+});
+
+const mbBase = minbaoData.baseline;
+const mbScore = computeMinbaoBetaScore({
+  explosiveOutputYoyPct: mbBase.explosiveOutputYoyPct,
+  unitValueYoyPct: mbBase.unitValueYoyPct,
+  miningCapexYoyPct: mbBase.miningCapexYoyPct,
+  channelInventoryYoyPct: mbBase.channelInventoryYoyPct,
+  eDetonatorYoyPct: mbBase.eDetonatorYoyPct,
+  chemInputYoyPct: mbBase.chemInputYoyPct,
+  ureaPriceRmb: mbBase.ureaFallback,
+  capacityUtilPct: mbBase.capacityUtilPct,
+  cr10SharePct: mbBase.cr10SharePct,
+});
+---
+
+<section class="quant-hub" aria-label="专题行业量化终端">
+  <div class="qh-header">
+    <h2 class="qh-title">📡 专题行业量化终端</h2>
+    <span class="qh-sub">基于周末深度行业研报构建 · 实时商品/汇率/A股数据驱动</span>
+  </div>
+
+  <div class="qh-grid">
+    <!-- Card 1: Aviation -->
+    <article class="qh-card qh-card-aviation">
+      <div class="qh-card-top">
+        <span class="qh-badge">2026-12-05 · 周期做多窗口</span>
+        <span class={`qh-regime regime-${avScore.regime.toLowerCase()}`} id="qh-av-regime">
+          {avScore.regimeLabel}
+        </span>
+      </div>
+
+      <h3 class="qh-card-title">✈️ 航空周期量化追踪终端</h3>
+      <p class="qh-card-desc">
+        2026Q4–2027Q2 供给刚性窗口 · 实时联动布伦特原油、USD/CNH 与 11 只中资标的
+      </p>
+
+      <div class="qh-kpis">
+        <div class="qh-kpi">
+          <span>周期综合分</span>
+          <strong class="amber" id="qh-av-score">{avScore.total}<small>/100</small></strong>
+        </div>
+        <div class="qh-kpi">
+          <span>布油 (拐点&lt;$85)</span>
+          <strong id="qh-av-brent">${avBase.brentFallbackUsd.toFixed(2)}</strong>
+        </div>
+        <div class="qh-kpi">
+          <span>USD/CNH</span>
+          <strong id="qh-av-fx">{avBase.usdcnhFallback.toFixed(4)}</strong>
+        </div>
+      </div>
+
+      <a href="/aviation" class="qh-btn">
+        <span>进入航空量化终端</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </article>
+
+    <!-- Card 2: Minbao -->
+    <article class="qh-card qh-card-minbao">
+      <div class="qh-card-top">
+        <span class="qh-badge amber">2026-11-28 · 排雷与区域α</span>
+        <span class={`qh-regime regime-${mbScore.regime.toLowerCase()}`} id="qh-mb-regime">
+          {mbScore.regimeLabel}
+        </span>
+      </div>
+
+      <h3 class="qh-card-title">🧨 民爆行业量化排雷终端</h3>
+      <p class="qh-card-desc">
+        300公里×400亿四重牢笼 · 实时联动尿素/焦煤/沪铜、六大排雷红线与 10 只纯 A 股标的
+      </p>
+
+      <div class="qh-kpis">
+        <div class="qh-kpi">
+          <span>行业 β 景气分</span>
+          <strong class="red" id="qh-mb-score">{mbScore.total}<small>/100</small></strong>
+        </div>
+        <div class="qh-kpi">
+          <span>尿素(合成氨代理)</span>
+          <strong id="qh-mb-urea">¥{mbBase.ureaFallback}</strong>
+        </div>
+        <div class="qh-kpi">
+          <span>渠道库存 / 产量</span>
+          <strong>+34.3% / -4.9%</strong>
+        </div>
+      </div>
+
+      <a href="/minbao" class="qh-btn qh-btn-amber">
+        <span>进入民爆排雷终端</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </article>
+  </div>
+</section>
+
+<style is:global>
+  .quant-hub {
+    max-width: 1200px;
+    margin: 0 auto var(--space-10);
+  }
+
+  .qh-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .qh-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
+  .qh-sub {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .qh-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .qh-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 22px;
+    background: linear-gradient(135deg, rgba(230, 0, 0, 0.08) 0%, #111318 52%);
+    border: 1px solid rgba(230, 0, 0, 0.25);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .qh-card-minbao {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.1) 0%, #111318 52%);
+    border-color: rgba(217, 119, 6, 0.3);
+  }
+
+  .qh-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .qh-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #ff7a7a;
+    background: rgba(230, 0, 0, 0.14);
+    border: 1px solid rgba(230, 0, 0, 0.3);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .qh-badge.amber {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.32);
+  }
+
+  .qh-regime {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .qh-regime.regime-strong_long,
+  .qh-regime.regime-beta_recovery { color: #2dd4a0; background: rgba(45, 212, 160, 0.14); }
+  .qh-regime.regime-accumulate,
+  .qh-regime.regime-l_bottom { color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+  .qh-regime.regime-neutral { color: #93c5fd; background: rgba(59, 130, 246, 0.14); }
+  .qh-regime.regime-beta_down_alpha_only { color: #fb923c; background: rgba(251, 146, 60, 0.16); }
+  .qh-regime.regime-defensive,
+  .qh-regime.regime-avoid_beta { color: #ff6b6b; background: rgba(239, 68, 68, 0.18); }
+
+  .qh-card-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fafafa;
+  }
+
+  .qh-card-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.5;
+  }
+
+  .qh-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .qh-kpi {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid #232833;
+    border-radius: 8px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .qh-kpi span {
+    font-size: 11px;
+    color: #8b93a1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .qh-kpi strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    color: #f5f7fa;
+  }
+  .qh-kpi strong.amber { color: #fbbf24; }
+  .qh-kpi strong.red { color: #ff6b6b; }
+  .qh-kpi strong small { font-size: 11px; font-weight: 400; color: #8b93a1; }
+
+  .qh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--color-accent, #e60000);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    margin-top: auto;
+    transition: transform 150ms ease, background 150ms ease;
+  }
+  .qh-btn:hover { background: #ff1a1a; transform: translateY(-1px); }
+
+  .qh-btn-amber {
+    background: #b45309;
+  }
+  .qh-btn-amber:hover { background: #d97706; }
+
+  @media (max-width: 900px) {
+    .qh-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import aviationData from '../../data/aviation_cycle.json';
+  import minbaoData from '../../data/minbao_cycle.json';
+  import { computeCycleScore } from '../utils/aviation-quant';
+  import { computeMinbaoBetaScore } from '../utils/minbao-quant';
+
+  async function hydrateQuantHub() {
+    // 1. Aviation
+    fetch('/api/aviation-quant')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const brent = data?.macro?.brent?.price;
+        const usdcnh = data?.macro?.usdcnh?.price;
+        const us10y = data?.macro?.us10y?.price;
+        const brentEl = document.getElementById('qh-av-brent');
+        const fxEl = document.getElementById('qh-av-fx');
+        if (brentEl && typeof brent === 'number') brentEl.textContent = `$${brent.toFixed(2)}`;
+        if (fxEl && typeof usdcnh === 'number') fxEl.textContent = usdcnh.toFixed(4);
+        const s = computeCycleScore({
+          fleetGrowthPct: aviationData.baseline.fleetGrowth10mPct,
+          supplyDemandSpreadPp: aviationData.baseline.supplyDemandSpreadPp,
+          loadFactorPct: aviationData.baseline.loadFactorPct,
+          bareFareYoyPct: 3.5,
+          brentUsd: typeof brent === 'number' ? brent : aviationData.baseline.brentFallbackUsd,
+          usdcnh: typeof usdcnh === 'number' ? usdcnh : aviationData.baseline.usdcnhFallback,
+          intlRecoveryPct: aviationData.baseline.intlRecoveryPct,
+          us10yPct: typeof us10y === 'number' ? us10y : aviationData.baseline.us10yFallbackPct,
+          windowPhase: 'window',
+        });
+        const scEl = document.getElementById('qh-av-score');
+        const rgEl = document.getElementById('qh-av-regime');
+        if (scEl) scEl.innerHTML = `${s.total}<small>/100</small>`;
+        if (rgEl) {
+          rgEl.textContent = s.regimeLabel;
+          rgEl.className = `qh-regime regime-${s.regime.toLowerCase()}`;
+        }
+      })
+      .catch(() => {});
+
+    // 2. Minbao
+    fetch('/api/minbao-quant')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const urea = data?.macro?.urea?.price;
+        const ureaEl = document.getElementById('qh-mb-urea');
+        if (ureaEl && typeof urea === 'number') ureaEl.textContent = `¥${urea.toLocaleString('zh-CN')}`;
+        const b = minbaoData.baseline;
+        const s = computeMinbaoBetaScore({
+          explosiveOutputYoyPct: b.explosiveOutputYoyPct,
+          unitValueYoyPct: b.unitValueYoyPct,
+          miningCapexYoyPct: b.miningCapexYoyPct,
+          channelInventoryYoyPct: b.channelInventoryYoyPct,
+          eDetonatorYoyPct: b.eDetonatorYoyPct,
+          chemInputYoyPct: b.chemInputYoyPct,
+          ureaPriceRmb: typeof urea === 'number' ? urea : b.ureaFallback,
+          capacityUtilPct: b.capacityUtilPct,
+          cr10SharePct: b.cr10SharePct,
+        });
+        const scEl = document.getElementById('qh-mb-score');
+        const rgEl = document.getElementById('qh-mb-regime');
+        if (scEl) scEl.innerHTML = `${s.total}<small>/100</small>`;
+        if (rgEl) {
+          rgEl.textContent = s.regimeLabel;
+          rgEl.className = `qh-regime regime-${s.regime.toLowerCase()}`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  hydrateQuantHub();
+</script>
