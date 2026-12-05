@@ -322,14 +322,14 @@ const initialDashOffset = ringCircumference * (1 - initialScore.total / 100);
         </div>
       </section>
 
-      <!-- Four-Camp Basket Live Table -->
-      <section class="av-section" aria-label="四大阵营实时行情与买方矩阵">
+      <!-- Four-Camp Basket Live Table (China Equities Only) -->
+      <section class="av-section" aria-label="中国股市四大阵营实时行情与文中暗示解密">
         <div class="av-sec-head">
-          <h2>🧭 四大阵营标的实时行情与买方定价矩阵</h2>
+          <h2>🧭 中国股市（A股 + 港股通）航空周期标的矩阵 & 文中暗示解密</h2>
           <div class="av-filter-tabs" id="av-camp-tabs">
-            <button type="button" class="av-tab active" data-camp="all">全部 (10)</button>
+            <button type="button" class="av-tab active" data-camp="all">全部 ({aviationData.basket.length})</button>
             <button type="button" class="av-tab" data-camp="leasing">飞机租赁 · 卖水人</button>
-            <button type="button" class="av-tab" data-camp="lcc">民营低成本</button>
+            <button type="button" class="av-tab" data-camp="lcc">民营低成本/支线</button>
             <button type="button" class="av-tab" data-camp="soe">国有三大航</button>
             <button type="button" class="av-tab" data-camp="airport">枢纽机场</button>
             <button type="button" class="av-tab" data-camp="avoid">高负债警示</button>
@@ -344,7 +344,7 @@ const initialDashOffset = ringCircumference * (1 - initialScore.total / 100);
                 <th>阵营定位</th>
                 <th class="num">最新价</th>
                 <th class="num">日涨跌</th>
-                <th>核心护城河 / 指标</th>
+                <th>文中暗示线索 & 核心指标</th>
                 <th>油价敏感</th>
                 <th>买方策略点评</th>
               </tr>
@@ -362,9 +362,12 @@ const initialDashOffset = ringCircumference * (1 - initialScore.total / 100);
                   </td>
                   <td class="num av-price-cell" data-price-for={item.code}>--</td>
                   <td class="num av-chg-cell" data-chg-for={item.code}>--</td>
-                  <td class="av-metric-cell">{item.keyMetric}</td>
+                  <td class="av-metric-cell">
+                    <div class="av-clue-line">🔍 {item.articleClue}</div>
+                    <div class="av-metric-sub">{item.keyMetric}</div>
+                  </td>
                   <td>
-                    <span class={`av-sens-tag sens-${item.oilSensitivity === '极高' ? 'high' : item.oilSensitivity === '极低' ? 'low' : 'mid'}`}>
+                    <span class={`av-sens-tag sens-${item.oilSensitivity === '极高' ? 'high' : item.oilSensitivity === '极低' || item.oilSensitivity === '低' ? 'low' : 'mid'}`}>
                       {item.oilSensitivity}
                     </span>
                   </td>
@@ -1003,7 +1006,9 @@ const initialDashOffset = ringCircumference * (1 - initialScore.total / 100);
       .sens-high { background: rgba(239, 68, 68, 0.15); color: #ff8080; }
       .sens-mid { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
       .sens-low { background: rgba(45, 212, 160, 0.15); color: #2dd4a0; }
-      .av-metric-cell, .av-note-cell { color: #cbd5e1; line-height: 1.5; max-width: 260px; }
+      .av-metric-cell, .av-note-cell { color: #cbd5e1; line-height: 1.5; max-width: 280px; }
+      .av-clue-line { font-size: 12px; color: #fde68a; margin-bottom: 4px; line-height: 1.45; }
+      .av-metric-sub { font-size: 11px; color: #9ca3af; line-height: 1.45; }
       .up { color: #ff6b6b; }
       .down { color: #2dd4a0; }
 
