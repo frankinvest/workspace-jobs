@@ -16,7 +16,10 @@ const CATEGORY_ORDER = ['energy', 'precious', 'metals', 'agriculture', 'us_index
   <header class="gm-header">
     <h2 class="gm-title">🌐 纵横东西</h2>
     <p class="gm-sub">大宗期货 · 美股 · 亚太 · 中国指数</p>
-    <span class="gm-updated" id="global-markets-updated"></span>
+    <div class="gm-header-right">
+      <button type="button" class="gm-refresh-btn" id="gm-refresh-btn" title="立即刷新行情">↻ 刷新</button>
+      <span class="gm-updated" id="global-markets-updated"></span>
+    </div>
   </header>
 
   <!-- 重点行情: 方块 grid (4/3/2/1 响应式, 纯展示不可点) -->
@@ -92,11 +95,31 @@ const CATEGORY_ORDER = ['energy', 'precious', 'metals', 'agriculture', 'us_index
     font-size: 0.78rem;
     color: var(--gm-muted);
   }
+  .gm-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+  .gm-refresh-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--gm-border-strong);
+    color: var(--gm-muted);
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  }
+  .gm-refresh-btn:hover {
+    border-color: rgba(230, 0, 0, 0.5);
+    color: #fff;
+    background: rgba(230, 0, 0, 0.14);
+  }
   .gm-updated {
     font-family: var(--gm-mono);
     font-size: 0.72rem;
     color: var(--gm-muted);
-    margin-left: auto;
   }
 
   /* ===== Featured (方块 grid) ===== */
@@ -657,9 +680,11 @@ const CATEGORY_ORDER = ['energy', 'precious', 'metals', 'agriculture', 'us_index
     }
   }
 
-  async function fetchAndRender() {
+  async function fetchAndRender(force = false) {
+    const refreshBtn = document.getElementById('gm-refresh-btn');
+    if (refreshBtn && force) refreshBtn.textContent = '刷新中…';
     try {
-      const r = await fetch('/api/global-markets', { cache: 'no-store' });
+      const r = await fetch(force ? '/api/global-markets?refresh=1' : '/api/global-markets');
       if (!r.ok) throw new Error('http ' + r.status);
       render(await r.json());
     } catch (err) {
@@ -667,9 +692,12 @@ const CATEGORY_ORDER = ['energy', 'precious', 'metals', 'agriculture', 'us_index
         featuredGrid.innerHTML = `<div class="gm-error">行情获取失败: ${escapeHtml(String(err && err.message || err))}</div>`;
       }
       if (updatedEl) updatedEl.textContent = '快照: —';
+    } finally {
+      if (refreshBtn) refreshBtn.textContent = '↻ 刷新';
     }
   }
 
-  fetchAndRender();
-  setInterval(fetchAndRender, REFRESH_MS);
+  document.getElementById('gm-refresh-btn')?.addEventListener('click', () => fetchAndRender(true));
+  fetchAndRender(false);
+  setInterval(() => fetchAndRender(false), REFRESH_MS);
 </script>
