@@ -1,9 +1,27 @@
 ---
+/**
+ * SearchBox.astro — frankofswing.com 文章搜索框
+ *
+ * Props:
+ *   articles: Article[]  — 搜索索引 (slug + title + date + body excerpt)
+ *
+ * 行为:
+ *   - button / Enter 触发 (不是 debounce)
+ *   - 不区分大小写 substring 匹配 (title + body)
+ *   - 边界: query < 2 字提示, query > 50 字截断
+ *   - snippet 由 searchArticles() 在 Astro build 时算好塞进 data-search-data (server-side)
+ *   - a11y: role=combobox, aria-expanded, Esc 关闭
+ */
+import type { Article } from '../utils/search';
+
 interface Props {
-  articleCount: number;
+  articles?: Article[];
+  totalCount?: number;
 }
 
-const { articleCount } = Astro.props;
+const { articles = [], totalCount } = Astro.props;
+const countLabel = totalCount ?? articles.length;
+const inlineJson = articles.length > 0 ? JSON.stringify(articles) : '';
 ---
 
 <div class="search-box-wrap" data-search-box>
@@ -26,7 +44,7 @@ const { articleCount } = Astro.props;
     <input
       type="search"
       class="search-input"
-      placeholder={`输入关键词, 按 Enter 或点击搜索 (${articleCount} 篇财经早餐)`}
+      placeholder={`输入关键词, 按 Enter 或点击搜索 (${countLabel} 篇财经早餐)`}
       aria-label="搜索文章"
       aria-describedby="search-hint"
       role="combobox"
@@ -44,7 +62,7 @@ const { articleCount } = Astro.props;
       搜索
     </button>
   </div>
-  <span id="search-hint" class="search-hint" aria-hidden="true">按 Enter 搜索 · Esc 关闭</span>
+  <span id="search-hint" class="search-hint" aria-hidden="true">按 / 快速聚焦 · Enter 搜索 · Esc 关闭</span>
 
   <div
     class="search-results"
@@ -55,16 +73,42 @@ const { articleCount } = Astro.props;
     hidden
   >
     <div class="search-count" data-search-count aria-live="polite"></div>
-    <div class="search-empty" data-search-empty role="status" hidden>
+    <div class="search-empty" data-search-empty hidden>
       没找到匹配的文章, 试试别的关键词
     </div>
     <ul class="search-list" data-search-list></ul>
   </div>
 </div>
 
+{inlineJson && <script type="application/json" data-search-data set:html={inlineJson}></script>}
+
 <script>
   import type { Article, SearchResult } from '../utils/search';
-  import { escapeHtml, MAX_QUERY_LENGTH, searchArticles } from '../utils/search';
+  import { searchArticles } from '../utils/search';
+
+  const dataEl = document.querySelector('[data-search-data]');
+  let articles: Article[] | null = dataEl ? JSON.parse(dataEl.textContent || '[]') : null;
+  let loadingPromise: Promise<Article[]> | null = null;
+
+  async function ensureIndex(): Promise<Article[]> {
+    if (articles) return articles;
+    if (!loadingPromise) {
+      loadingPromise = fetch('/search-index.json')
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .then((data: Article[]) => {
+          articles = Array.isArray(data) ? data : [];
+          return articles;
+        })
+        .catch(() => {
+          loadingPromise = null;
+          return [];
+        });
+    }
+    return loadingPromise;
+  }
 
   const box = document.querySelector('[data-search-box]') as HTMLElement | null;
   const input = document.querySelector('[data-search-input]') as HTMLInputElement | null;
@@ -74,42 +118,16 @@ const { articleCount } = Astro.props;
   const empty = document.querySelector('[data-search-empty]') as HTMLElement | null;
   const count = document.querySelector('[data-search-count]') as HTMLElement | null;
 
+  const MAX_LEN = 50;
   const MAX_RESULTS = 20;
-  let searchIndex: Promise<Article[]> | undefined;
-  // Closing the panel or submitting again invalidates the previous render.
-  let searchRequest = 0;
 
-  function loadSearchIndex(): Promise<Article[]> {
-    searchIndex ??= fetch('/search-index.json')
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`Search index HTTP ${response.status}`);
-        const articles: unknown = await response.json();
-        if (!Array.isArray(articles)) throw new Error('Invalid search index');
-        return articles as Article[];
-      })
-      .catch((error) => {
-        searchIndex = undefined;
-        throw error;
-      });
-    return searchIndex;
-  }
-
-  function showMessage(message: string): void {
-    if (!list || !count || !empty) return;
-    list.replaceChildren();
-    count.textContent = '';
-    empty.hidden = false;
-    empty.textContent = message;
-  }
-
-  function setResultsOpen(open: boolean): void {
-    if (results) results.hidden = !open;
-    input?.setAttribute('aria-expanded', String(open));
-  }
-
-  function closeResults(): void {
-    searchRequest++;
-    setResultsOpen(false);
+  function escapeHtml(s: string): string {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function highlight(text: string, q: string): string {
@@ -131,19 +149,44 @@ const { articleCount } = Astro.props;
     return result;
   }
 
-  function render(articles: Article[], q: string): void {
-    if (!list || !empty || !count) return;
-    const matches = searchArticles(articles, q);
+  async function render(query: string): Promise<void> {
+    if (!input || !results || !list || !empty || !count) return;
+    const q = query.trim().slice(0, MAX_LEN);
+
+    if (q.length === 0) {
+      empty.textContent = '请输入关键词, 然后点击搜索';
+      empty.removeAttribute('hidden');
+      count.textContent = '';
+      list.innerHTML = '';
+      results.removeAttribute('hidden');
+      input.setAttribute('aria-expanded', 'true');
+      return;
+    }
+
+    if (!articles) {
+      empty.textContent = '正在加载全文搜索索引…';
+      empty.removeAttribute('hidden');
+      count.textContent = '';
+      list.innerHTML = '';
+      results.removeAttribute('hidden');
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    const index = await ensureIndex();
+    const matches = searchArticles(index, q);
     count.textContent = `找到 ${matches.length} 篇`;
 
     if (matches.length === 0) {
       list.innerHTML = '';
       empty.textContent = `没找到包含 "${q}" 的文章, 试试别的关键词`;
-      empty.hidden = false;
+      empty.removeAttribute('hidden');
+      results.removeAttribute('hidden');
+      input.setAttribute('aria-expanded', 'true');
       return;
     }
 
-    empty.hidden = true;
+    empty.setAttribute('hidden', '');
+    // searchArticles() 已经在上面调过一次, 直接复用 matches (已经是 SearchResult[])
     const top = matches.slice(0, MAX_RESULTS);
     list.innerHTML = top
       .map((r: SearchResult) => {
@@ -160,46 +203,52 @@ const { articleCount } = Astro.props;
         return `<li role="option"><a href="/docs/${escapeHtml(a.slug)}/" class="search-result-link"><div class="search-result-title">${highlight(a.title || '', q)}</div>${snippetsBlock}<div class="search-result-date">${escapeHtml(a.date || '')}</div></a></li>`;
       })
       .join('');
+    results.removeAttribute('hidden');
+    input.setAttribute('aria-expanded', 'true');
   }
 
-  async function doSearch(): Promise<void> {
+  function doSearch(): void {
     if (!input) return;
-    const request = ++searchRequest;
-    const query = input.value.trim().slice(0, MAX_QUERY_LENGTH);
-    setResultsOpen(true);
-
-    if (!query) {
-      showMessage('请输入关键词, 然后点击搜索');
-      return;
-    }
-
-    showMessage('正在加载搜索索引…');
-    try {
-      const articles = await loadSearchIndex();
-      if (request === searchRequest) render(articles, query);
-    } catch {
-      if (request === searchRequest) showMessage('搜索索引加载失败，请重新搜索');
-    }
+    render(input.value);
   }
+
+  // Preload search index quietly on first focus
+  input?.addEventListener('focus', () => {
+    void ensureIndex();
+  }, { once: true });
+
+  // Global '/' shortcut to jump straight into search
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    e.preventDefault();
+    input?.focus();
+    input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
 
   // 搜索按钮触发
-  btn?.addEventListener('click', () => doSearch());
+  btn?.addEventListener('click', () => { void doSearch(); });
 
   // Enter 键触发
   input?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
-      if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       doSearch();
     } else if (e.key === 'Escape') {
-      closeResults();
+      results?.setAttribute('hidden', '');
+      input.setAttribute('aria-expanded', 'false');
       input.blur();
     }
   });
 
   // Click outside closes
   document.addEventListener('click', (e) => {
-    if (box && !box.contains(e.target as Node)) closeResults();
+    if (!box || !results) return;
+    if (!box.contains(e.target as Node)) {
+      results.setAttribute('hidden', '');
+      input?.setAttribute('aria-expanded', 'false');
+    }
   });
 </script>
 
