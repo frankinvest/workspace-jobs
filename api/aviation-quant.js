@@ -28,7 +28,7 @@ const TIMEOUT_MS = 6500;
 const USER_AGENT = 'Mozilla/5.0 (Jobs-AviationQuant)';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
-const CN_CODES = ['601021', '603885', '600029', '601111', '600115', '600009', '600004', '600221'];
+const CN_CODES = ['000415', '601021', '603885', '002928', '600029', '601111', '600115', '600009', '600004', '600221'];
 
 let cache = { data: null, expiresAt: 0 };
 
@@ -222,9 +222,6 @@ export default async function handler(req, res) {
       .catch(() => fetchYahooQuote('2588.HK', 2))
       .then((q) => { stocks['2588.HK'] = q; })
       .catch((e) => errors.push(`2588.HK: ${e.message}`)),
-    fetchYahooQuote('AER', 2)
-      .then((q) => { stocks['AER'] = q; })
-      .catch((e) => errors.push(`AER: ${e.message}`)),
   ];
 
   await Promise.all(tasks);
