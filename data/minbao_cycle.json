@@ -1,0 +1,308 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "asOfDate": "2026-11-28",
+    "sourceArticle": {
+      "title": "300公里400亿——民爆行业浅谈",
+      "url": "/docs/jjc-20261128-001-%E5%8E%9F%E6%96%87",
+      "date": "2026-11-28"
+    },
+    "updateCadence": "尿素/焦煤/沪铜/铁矿与A股民爆行情实时刷新(5分钟缓存) · 民爆产销/库存/利润月度更新"
+  },
+  "baseline": {
+    "explosiveOutputYoyPct": -4.85,
+    "explosiveOutput10mMt": 338.21,
+    "unitValueRmbTon": 8488,
+    "unitValueYoyPct": -5.5,
+    "outputValueYoyPct": -10.05,
+    "profit10mB": 56.39,
+    "profitYoyPct": -25.15,
+    "revenueYoyPct": -10.89,
+    "miningCapexYoyPct": 2.5,
+    "infraCapexYoyPct": -5.1,
+    "faiYoyPct": -8.1,
+    "capacityUtilPct": 70.7,
+    "capacityTarget15thPct": 75.0,
+    "bulkMixSharePct": 44.74,
+    "cr10SharePct": 67.0,
+    "cr10Target15thPct": 70.0,
+    "channelInventoryYoyPct": 34.3,
+    "channelInventoryMt": 2.31,
+    "eDetonatorYoyPct": -17.3,
+    "chemInputYoyPct": 16.8,
+    "fuelInputYoyPct": 18.6,
+    "ureaFallback": 1705,
+    "cokingCoalFallback": 1494,
+    "copperFallback": 94200,
+    "ironOreFallback": 654.5
+  },
+  "fourCages": [
+    {
+      "id": "transport",
+      "title": "运输牢笼 · 300 公里",
+      "metric": "¥890 / 千公里",
+      "detail": "单车限 10 吨、限速限路线不许中途装卸；运 1000 公里运费占单吨成本 25%，锁定全国市场割据为一省几霸。"
+    },
+    {
+      "id": "demand",
+      "title": "需求牢笼 · 400 亿天花板",
+      "metric": "产量 -4.85% / 利润 -25.15%",
+      "detail": "71.5% 靠矿山采掘，需求完全被动；2026 前 10 月量价齐跌，利润跌幅为收入跌幅的 2.3 倍，仅靠西部局部工程托底。"
+    },
+    {
+      "id": "supply",
+      "title": "供给牢笼 · 牌照与限价",
+      "metric": "产能利用率 70.7% (<75%)",
+      "detail": "许可产能 615.48 万吨、十五五硬要求利用率 ≥75%；出厂价虽放开，但受区域限价+招标指导价+国企集采三重压制。"
+    },
+    {
+      "id": "production",
+      "title": "生产牢笼 · 不能停产+渠道压库",
+      "metric": "销售企业库存 +34.3%",
+      "detail": "停线容易复产难（牌照与人员重审至少 1 年），弱市不敢停只能主动降价抢单；渠道为保独家牌照被迫吃货堆库。"
+    }
+  ],
+  "pillars": [
+    {
+      "id": "output",
+      "category": "需求核心",
+      "name": "工业炸药产量同比 (1-10M)",
+      "value": "-4.85%",
+      "sub": "产量 338.21 万吨 · 仅 9 个省区正增长",
+      "threshold": "转正(>0%)才是矿企扩产真拐点",
+      "status": "bearish",
+      "cadence": "月度"
+    },
+    {
+      "id": "unitPrice",
+      "category": "价格传导",
+      "name": "炸药吨均产值",
+      "value": "¥8,488",
+      "sub": "同比 -5.5% (新疆 ¥7,382 · 西藏 ¥11,283)",
+      "threshold": "止跌企稳前利润率持续承压",
+      "status": "bearish",
+      "cadence": "月度"
+    },
+    {
+      "id": "inventory",
+      "category": "库存警报",
+      "name": "销售企业炸药库存",
+      "value": "+34.3%",
+      "sub": "10 月末 2.31 万吨 · 产量降但渠道堆库",
+      "threshold": "渠道主动去库 (<0%) 为左侧前兆",
+      "status": "bearish",
+      "cadence": "月度"
+    },
+    {
+      "id": "detonator",
+      "category": "消费降级",
+      "name": "电子雷管产量同比",
+      "value": "-17.3%",
+      "sub": "4.18 亿发；低价导爆管 10M 已超去年全年",
+      "threshold": "下游性价比降级，等待大矿恢复",
+      "status": "bearish",
+      "cadence": "月度"
+    },
+    {
+      "id": "profit",
+      "category": "盈利杠杆",
+      "name": "全行业利润总额 (1-10M)",
+      "value": "¥56.39亿",
+      "sub": "同比 -25.15% vs 收入 -10.89% (2.3x 负杠杆)",
+      "threshold": "成本刚性触底，收入端无弹性难反转",
+      "status": "bearish",
+      "cadence": "月度"
+    },
+    {
+      "id": "capacity",
+      "category": "十五五政策",
+      "name": "产能利用率 / CR10 集中度",
+      "value": "70.7% / 67%",
+      "sub": "十五五目标：利用率 ≥75% · CR10 ≥70%",
+      "threshold": "混装 44.74% 已达标，主线转为压产能",
+      "status": "neutral",
+      "cadence": "季度"
+    },
+    {
+      "id": "urea",
+      "category": "上游成本代理",
+      "name": "郑商所尿素主力 (合成氨同源)",
+      "value": "实时接入",
+      "sub": "硝酸铵占炸药成本 >40% · 化工购进 +16.8%",
+      "threshold": "尿素/合成氨下行缓解炸药成本剪刀差",
+      "status": "watch",
+      "cadence": "实时",
+      "liveKey": "urea"
+    },
+    {
+      "id": "copper",
+      "category": "下游矿山代理",
+      "name": "沪铜主力 (有色矿山景气)",
+      "value": "实时接入",
+      "sub": "金属矿占需求 25.6% · 巨龙/玉龙铜矿增量",
+      "threshold": "铜价高位须传导至「批新矿」才利好炸药",
+      "status": "watch",
+      "cadence": "实时",
+      "liveKey": "copper"
+    },
+    {
+      "id": "cokingCoal",
+      "category": "下游煤炭代理",
+      "name": "大商所焦煤主力 (煤炭采掘)",
+      "value": "实时接入",
+      "sub": "煤炭占炸药需求 24.4% · 新疆/山西核心区",
+      "threshold": "盯煤企资本开支与新采区核准节奏",
+      "status": "watch",
+      "cadence": "实时",
+      "liveKey": "cokingCoal"
+    }
+  ],
+  "regionalAlpha": [
+    {
+      "region": "西藏（超级工程+铜矿增量）",
+      "unitValue": "¥11,283 / 吨",
+      "trend": "少数正增长省区",
+      "detail": "2025 产量仅 5.38 万吨；雅下水电(1.2万亿)十年摊销+巨龙二期(4.6万吨)+玉龙/朱诺(3.4万吨)，对本地翻倍级弹性，但对全国400万吨微乎其微。"
+    },
+    {
+      "region": "新疆（第一大省 · 低运距高毛利）",
+      "unitValue": "¥7,382 / 吨",
+      "trend": "总值转负 · 产量 +1.27%",
+      "detail": "2025 产值 40.31 亿居全国第一；吨价虽最低但离大露天煤矿极近、运费极低，单吨盈利反而是全国最强，紧盯煤企新开矿区节奏。"
+    },
+    {
+      "region": "内蒙 / 山西 / 四川（核心矿产腹地）",
+      "unitValue": "¥8,500–9,500 / 吨",
+      "trend": "存量博弈 · 看集中度",
+      "detail": "三省产值均在 30 亿+ 级别，与新疆辽宁合计占全国 43% 产值，重点看川藏铁路沿线与大型煤矿直供混装份额。"
+    },
+    {
+      "region": "东部老矿区（收缩与价格战重灾区）",
+      "unitValue": "承压下行",
+      "trend": "老矿退出 · 产能过剩",
+      "detail": "部分省份产能利用率不足 50%，叠加地产土石方低迷与电子雷管降级，区域单一且需求向下的企业直接排雷。"
+    }
+  ],
+  "basket": [
+    {
+      "code": "002096",
+      "market": "A股深市",
+      "name": "易普力",
+      "camp": "alpha",
+      "campLabel": "央企混装 · 凤毛麟角",
+      "role": "最贴近筛选画像",
+      "articleClue": "最贴近文中「区域资源好+混装比例高+现金流为正+安全干净」的凤毛麟角筛选特征",
+      "keyMetric": "中国能建旗下 · 混装占比行业领先 · 深度绑定西部水电与新疆大矿",
+      "riskTag": "低",
+      "note": "央企背景+西部大项目卡位+高混装直供，抗周期与回款质量在行业内处于第一梯队"
+    },
+    {
+      "code": "002827",
+      "market": "A股深市",
+      "name": "高争民爆",
+      "camp": "west",
+      "campLabel": "西藏唯一 · 超级工程",
+      "role": "西藏增量核心载体",
+      "articleClue": "文中明示西藏吨产值 ¥11,283(全国最高)+雅下水电/巨龙二期/玉龙三期；评论区点名“MB”",
+      "keyMetric": "西藏国资唯一民爆平台 · 享受区域高价差与超级工程翻倍弹性",
+      "riskTag": "中高",
+      "note": "本地增量逻辑最硬，但评论区已警示前期重组与巨龙/雅下题材炒作涨幅过大，警惕高估值透支"
+    },
+    {
+      "code": "603227",
+      "market": "A股沪市",
+      "name": "雪峰科技",
+      "camp": "west",
+      "campLabel": "新疆腹地 · 近矿高毛利",
+      "role": "新疆龙头观察",
+      "articleClue": "文中明示「新疆单价最低(¥7,382)但离矿近运费低反而最赚钱」；广东宏大入主",
+      "keyMetric": "新疆民爆龙头 + 天然气化工协同 · 运距成本优势极强",
+      "riskTag": "中",
+      "note": "坐拥全国第一大民爆省（40.31亿），但2025新疆产值已转负，需紧盯新疆煤炭新开矿节奏"
+    },
+    {
+      "code": "002917",
+      "market": "A股深市",
+      "name": "金奥博",
+      "camp": "equipment",
+      "campLabel": "智能装备 · 卖水人",
+      "role": "十五五减人换机受益",
+      "articleClue": "对应文中「十五五政策强推少人化/无人化产线、并线减人、混装升级」的装备卖水人",
+      "keyMetric": "民爆智能装备龙头 · 切入产线自动化改造，避开纯爆破工程重垫资",
+      "riskTag": "中",
+      "note": "类似航空里的租赁卖水人逻辑，受益强制安全升级与减人政策，应收垫资压力小于矿服商"
+    },
+    {
+      "code": "002497",
+      "market": "A股深市",
+      "name": "雅化集团",
+      "camp": "alpha",
+      "campLabel": "民营龙头 · 川藏+出海",
+      "role": "民营民爆标杆",
+      "articleClue": "文中「4家民营上市航标」核心龙头 · 卡位四川/川藏工程及非洲澳洲海外矿山",
+      "keyMetric": "四川30亿+大省核心 + 津巴布韦/澳洲出海矿服 · 叠加锂盐周期",
+      "riskTag": "中高",
+      "note": "民爆主业质地与现金流居前，但股价高度绑定碳酸锂价格，买之前须先看锂周期位置"
+    },
+    {
+      "code": "002683",
+      "market": "A股深市",
+      "name": "广东宏大",
+      "camp": "integrated",
+      "campLabel": "矿服一体化 · 规模龙头",
+      "role": "矿服+并购整合主力",
+      "articleClue": "对照文中「工程服务占收入三分之二、毛利率偏低、需紧盯应收账款与现金流」的一体化模式",
+      "keyMetric": "矿服营收占比高 + 控股雪峰科技切入新疆 + 军工业务补充",
+      "riskTag": "中",
+      "note": "规模与跨省整合能力最强，但须按文中排雷红线逐季跟踪矿服毛利率与应收账款回款"
+    },
+    {
+      "code": "002226",
+      "market": "A股深市",
+      "name": "江南化工",
+      "camp": "integrated",
+      "campLabel": "兵工央企 · 并购扩张",
+      "role": "许可产能第一梯队",
+      "articleClue": "对应文中「全国性龙头靠并购买牌照买地盘，须警惕商誉与整合后毛利率走势」",
+      "keyMetric": "兵器工业集团旗下 · 炸药许可产能全国领先 + 新能源风光电",
+      "riskTag": "中",
+      "note": "受益十五五CR10≥70%行政整合主线，核心跟踪指标是并购商誉减值与单吨毛利变化"
+    },
+    {
+      "code": "603977",
+      "market": "A股沪市",
+      "name": "国泰集团",
+      "camp": "regional",
+      "campLabel": "区域防御 · 稳健现金流",
+      "role": "东部区域现金奶牛",
+      "articleClue": "对应文中「现金流为正、分红稳定、但东部单一区域需求弹性有限」的地方国企画像",
+      "keyMetric": "江西省民爆龙头 · 区域市占率稳固 · 财务与分红较稳健",
+      "riskTag": "中低",
+      "note": "排雷指标相对干净，但受东部省份需求天花板压制，属于低弹性防守观察标的"
+    },
+    {
+      "code": "003002",
+      "market": "A股深市",
+      "name": "壶化股份",
+      "camp": "regional",
+      "campLabel": "山西民营 · 煤炭主产区",
+      "role": "煤炭矿区民营样本",
+      "articleClue": "对应文中「山西30亿+前五核心大省」及「4家民营上市公司」之一",
+      "keyMetric": "扎根山西煤矿区 + 雷管与出口业务拓展",
+      "riskTag": "中",
+      "note": "跟随山西煤炭采掘资本开支节奏，需防范电子雷管降价与区域竞争内卷"
+    },
+    {
+      "code": "002037",
+      "market": "A股深市",
+      "name": "保利联合",
+      "camp": "avoid",
+      "campLabel": "高应收/垫资 · 排雷警示",
+      "role": "排雷红线对照样本",
+      "articleClue": "对照文中排雷红线「工程垫资重、应收账款占净资产超50%/100%、现金流承压直接排除」",
+      "keyMetric": "央企背景但历史爆破工程垫资重 · 应收体量与资产负债率偏高",
+      "riskTag": "极高",
+      "note": "典型的一体化垫资反面教材，在应收账款大幅出清、经营现金流持续转正前坚决回避"
+    }
+  ]
+}
