@@ -1,0 +1,266 @@
+---
+import aviationData from '../../data/aviation_cycle.json';
+import { computeCycleScore } from '../utils/aviation-quant';
+
+const base = aviationData.baseline;
+const initialScore = computeCycleScore({
+  fleetGrowthPct: base.fleetGrowth10mPct,
+  supplyDemandSpreadPp: base.supplyDemandSpreadPp,
+  loadFactorPct: base.loadFactorPct,
+  bareFareYoyPct: 3.5,
+  brentUsd: base.brentFallbackUsd,
+  usdcnh: base.usdcnhFallback,
+  intlRecoveryPct: base.intlRecoveryPct,
+  us10yPct: base.us10yFallbackPct,
+  windowPhase: 'window',
+});
+---
+
+<section class="aviation-strip" aria-label="航空周期量化追踪">
+  <div class="av-strip-inner">
+    <div class="av-strip-left">
+      <div class="av-strip-badge">QUANT · 专题量化追踪</div>
+      <div class="av-strip-title-row">
+        <h2 class="av-strip-title">✈️ 航空周期量化追踪系统</h2>
+        <span class={`av-strip-regime regime-${initialScore.regime.toLowerCase()}`} id="av-strip-regime">
+          {initialScore.regimeLabel}
+        </span>
+      </div>
+      <p class="av-strip-desc">
+        锚定 2026Q4–2027Q2 供给刚性窗口 · 实时联动布伦特原油、USD/CNH 汇率、美债 10Y 与四大阵营标的
+      </p>
+    </div>
+
+    <div class="av-strip-metrics">
+      <div class="av-strip-kpi">
+        <span class="av-kpi-label">周期综合评分</span>
+        <span class="av-kpi-val accent" id="av-strip-score">{initialScore.total}<small>/100</small></span>
+      </div>
+      <div class="av-strip-kpi">
+        <span class="av-kpi-label">布伦特原油 (拐点&lt;$85)</span>
+        <span class="av-kpi-val" id="av-strip-brent">${base.brentFallbackUsd.toFixed(2)}</span>
+      </div>
+      <div class="av-strip-kpi">
+        <span class="av-kpi-label">USD/CNH 汇率</span>
+        <span class="av-kpi-val" id="av-strip-fx">{base.usdcnhFallback.toFixed(4)}</span>
+      </div>
+      <div class="av-strip-kpi">
+        <span class="av-kpi-label">供需差 / 客座率</span>
+        <span class="av-kpi-val">+2.0pp / 86.4%</span>
+      </div>
+    </div>
+
+    <div class="av-strip-cta">
+      <a href="/aviation" class="av-strip-btn">
+        <span>进入量化终端</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .aviation-strip {
+    max-width: 1200px;
+    margin: 0 auto var(--space-10);
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(230, 0, 0, 0.08) 0%, #111318 45%, #0f1115 100%);
+    border: 1px solid rgba(230, 0, 0, 0.28);
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .av-strip-inner {
+    display: grid;
+    grid-template-columns: 1.35fr 1.45fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .av-strip-badge {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #ff6b6b;
+    background: rgba(230, 0, 0, 0.14);
+    border: 1px solid rgba(230, 0, 0, 0.32);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .av-strip-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .av-strip-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fafafa;
+  }
+
+  .av-strip-regime {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .av-strip-regime.regime-strong_long {
+    color: #2dd4a0;
+    background: rgba(45, 212, 160, 0.14);
+    border-color: rgba(45, 212, 160, 0.35);
+  }
+  .av-strip-regime.regime-accumulate {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+  .av-strip-regime.regime-neutral {
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(59, 130, 246, 0.35);
+  }
+  .av-strip-regime.regime-defensive {
+    color: #ff6b6b;
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.35);
+  }
+
+  .av-strip-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.5;
+  }
+
+  .av-strip-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .av-strip-kpi {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid #232833;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .av-kpi-label {
+    font-size: 11px;
+    color: #8b93a1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .av-kpi-val {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #f5f7fa;
+  }
+  .av-kpi-val.accent {
+    color: #fbbf24;
+  }
+  .av-kpi-val small {
+    font-size: 11px;
+    font-weight: 400;
+    color: #8b93a1;
+  }
+
+  .av-strip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    background: var(--color-accent, #e60000);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+  }
+  .av-strip-btn:hover {
+    background: var(--color-accent-hover, #ff1a1a);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(230, 0, 0, 0.35);
+  }
+
+  @media (max-width: 1024px) {
+    .av-strip-inner {
+      grid-template-columns: 1fr;
+    }
+    .av-strip-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .av-strip-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  import { computeCycleScore } from '../utils/aviation-quant';
+
+  async function hydrateAviationStrip() {
+    try {
+      const res = await fetch('/api/aviation-quant');
+      if (!res.ok) return;
+      const data = await res.json();
+      const brent = data?.macro?.brent?.price;
+      const usdcnh = data?.macro?.usdcnh?.price;
+      const us10y = data?.macro?.us10y?.price;
+
+      const brentEl = document.getElementById('av-strip-brent');
+      const fxEl = document.getElementById('av-strip-fx');
+      const scoreEl = document.getElementById('av-strip-score');
+      const regimeEl = document.getElementById('av-strip-regime');
+
+      if (brentEl && typeof brent === 'number') {
+        const chg = data?.macro?.brent?.changePct;
+        brentEl.textContent = `$${brent.toFixed(2)}${typeof chg === 'number' ? ` (${chg >= 0 ? '+' : ''}${chg.toFixed(1)}%)` : ''}`;
+      }
+      if (fxEl && typeof usdcnh === 'number') {
+        fxEl.textContent = usdcnh.toFixed(4);
+      }
+
+      const scored = computeCycleScore({
+        fleetGrowthPct: 1.4,
+        supplyDemandSpreadPp: 2.0,
+        loadFactorPct: 86.4,
+        bareFareYoyPct: 3.5,
+        brentUsd: typeof brent === 'number' ? brent : 90.0,
+        usdcnh: typeof usdcnh === 'number' ? usdcnh : 7.22,
+        intlRecoveryPct: 91.5,
+        us10yPct: typeof us10y === 'number' ? us10y : 4.25,
+        windowPhase: 'window',
+      });
+
+      if (scoreEl) {
+        scoreEl.innerHTML = `${scored.total}<small>/100</small>`;
+      }
+      if (regimeEl) {
+        regimeEl.textContent = scored.regimeLabel;
+        regimeEl.className = `av-strip-regime regime-${scored.regime.toLowerCase()}`;
+      }
+    } catch {
+      // Fallback static SSR values remain visible
+    }
+  }
+
+  hydrateAviationStrip();
+</script>
