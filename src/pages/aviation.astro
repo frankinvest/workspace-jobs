@@ -1,0 +1,1297 @@
+---
+import '../styles/global.css';
+import aviationData from '../../data/aviation_cycle.json';
+import { computeCycleScore, simulateSoeElasticity } from '../utils/aviation-quant';
+
+const base = aviationData.baseline;
+const model = aviationData.elasticityModel;
+
+const initialScore = computeCycleScore({
+  fleetGrowthPct: base.fleetGrowth10mPct,
+  supplyDemandSpreadPp: base.supplyDemandSpreadPp,
+  loadFactorPct: base.loadFactorPct,
+  bareFareYoyPct: 3.5,
+  brentUsd: base.brentFallbackUsd,
+  usdcnh: base.usdcnhFallback,
+  intlRecoveryPct: base.intlRecoveryPct,
+  us10yPct: base.us10yFallbackPct,
+  windowPhase: 'window',
+});
+
+const initialSim = simulateSoeElasticity({
+  baseProfitB: model.soeBaseNetProfit2026B,
+  soeFuelCostAnnualB: model.soeFuelCostAnnualB,
+  brentBaselineUsd: model.brentBaselineUsd,
+  fare1PctProfitImpactB: model.fare1PctProfitImpactB,
+  loadFactor1PpProfitImpactB: model.loadFactor1PpProfitImpactB,
+  fx1PctProfitImpactB: model.fx1PctProfitImpactB,
+  fuelSurchargePassThroughRatio: model.fuelSurchargePassThroughRatio,
+  brentUsd: base.brentFallbackUsd,
+  fareChangePct: 1.0,
+  loadFactorDeltaPp: 1.0,
+  fxChangePct: 0.0,
+  applyFuelPassThrough: true,
+});
+
+const ringCircumference = 2 * Math.PI * 54;
+const initialDashOffset = ringCircumference * (1 - initialScore.total / 100);
+---
+
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="航空周期交易量化追踪系统 - 供给刚性、票价传导、油价与汇率实时监控与盈利弹性压力测试" />
+    <title>航空周期量化追踪系统 - 财经早餐</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230a0505' width='100' height='100' rx='20'/><path d='M25 70 L25 45 L40 45 L40 70 M45 70 L45 35 L60 35 L60 70 M65 70 L65 50 L80 50 L80 70' stroke='%23e60000' stroke-width='6' fill='none' stroke-linecap='round'/></svg>" />
+  </head>
+  <body>
+    <div class="av-page">
+      <!-- Top Bar -->
+      <nav class="av-topbar">
+        <div class="av-topbar-left">
+          <a href="/" class="av-back-link">← 返回财经早餐</a>
+          <span class="av-sep">/</span>
+          <span class="av-crumb">航空周期量化追踪终端</span>
+        </div>
+        <div class="av-topbar-right">
+          <a href={aviationData.meta.sourceArticle.url} class="av-source-link">
+            📄 研报原文 ({aviationData.meta.sourceArticle.date})
+          </a>
+          <button type="button" id="av-refresh-btn" class="av-refresh-btn">↻ 刷新实时行情</button>
+          <span class="av-sync-time" id="av-sync-time">基准数据 · 正在拉取实时行情…</span>
+        </div>
+      </nav>
+
+      <!-- Hero Signal Engine -->
+      <header class="av-hero">
+        <div class="av-hero-main">
+          <div class="av-kicker">AVIATION CYCLE QUANT TERMINAL · V1.0</div>
+          <h1 class="av-h1">✈️ 航空周期交易量化追踪系统</h1>
+          <p class="av-lead">
+            基于 2026–2027H1 全球飞机供给刚性窗口，整合 <strong>7+2 核心追踪支柱</strong>（补齐 USD/CNH 汇率与美债 10Y 盲区）、
+            <strong>实时油价/股价聚合</strong> 与 <strong>含燃油附加费回吐修正的弹性压力测试模型</strong>。
+          </p>
+
+          <div class="av-regime-box">
+            <span class={`av-regime-pill regime-${initialScore.regime.toLowerCase()}`} id="av-regime-pill">
+              {initialScore.regimeLabel}
+            </span>
+            <p class="av-regime-advice" id="av-regime-advice">{initialScore.regimeAdvice}</p>
+          </div>
+
+          <div class="av-flags" id="av-flags">
+            {initialScore.flags.map((flag) => (
+              <span class="av-flag-item">• {flag}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="av-gauge-card">
+          <div class="av-gauge-wrap">
+            <svg viewBox="0 0 128 128" class="av-gauge-svg" aria-hidden="true">
+              <circle cx="64" cy="64" r="54" class="av-gauge-track" />
+              <circle
+                cx="64"
+                cy="64"
+                r="54"
+                class="av-gauge-progress"
+                id="av-gauge-ring"
+                stroke-dasharray={ringCircumference}
+                stroke-dashoffset={initialDashOffset}
+              />
+            </svg>
+            <div class="av-gauge-center">
+              <span class="av-gauge-num" id="av-score-num">{initialScore.total}</span>
+              <span class="av-gauge-sub">综合周期分</span>
+            </div>
+          </div>
+
+          <div class="av-breakdown">
+            <div class="av-bar-row">
+              <span>供给刚性</span>
+              <div class="av-bar-track"><div class="av-bar-fill" id="bar-supply" style={`width:${(initialScore.breakdown.supply / 25) * 100}%`}></div></div>
+              <strong id="val-supply">{initialScore.breakdown.supply}/25</strong>
+            </div>
+            <div class="av-bar-row">
+              <span>供需票价</span>
+              <div class="av-bar-track"><div class="av-bar-fill" id="bar-demand" style={`width:${(initialScore.breakdown.demandPrice / 25) * 100}%`}></div></div>
+              <strong id="val-demand">{initialScore.breakdown.demandPrice}/25</strong>
+            </div>
+            <div class="av-bar-row">
+              <span>油价汇率</span>
+              <div class="av-bar-track"><div class="av-bar-fill accent" id="bar-macro" style={`width:${(initialScore.breakdown.macroCost / 30) * 100}%`}></div></div>
+              <strong id="val-macro">{initialScore.breakdown.macroCost}/30</strong>
+            </div>
+            <div class="av-bar-row">
+              <span>窗口国际</span>
+              <div class="av-bar-track"><div class="av-bar-fill" id="bar-window" style={`width:${(initialScore.breakdown.windowIntl / 20) * 100}%`}></div></div>
+              <strong id="val-window">{initialScore.breakdown.windowIntl}/20</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live Macro Triggers -->
+      <section class="av-section" aria-label="宏观核心胜负手">
+        <div class="av-sec-head">
+          <h2>⚡ 宏观实时胜负手（Live Triggers）</h2>
+          <span class="av-sec-hint">5 分钟缓存 · 自动驱动上方综合评分与下方压力测试默认值</span>
+        </div>
+        <div class="av-macro-grid">
+          <div class="av-macro-card">
+            <div class="av-macro-top">
+              <span class="av-macro-name">布伦特原油 (BZ=F)</span>
+              <span class="av-macro-tag">核心胜负手</span>
+            </div>
+            <div class="av-macro-price" id="live-brent">${base.brentFallbackUsd.toFixed(2)}</div>
+            <div class="av-macro-meta" id="live-brent-chg">等待实时数据…</div>
+            <div class="av-macro-rule">催化阈值：跌破 <strong>$85/bbl</strong> 打开 2027 盈利剪刀差</div>
+          </div>
+
+          <div class="av-macro-card">
+            <div class="av-macro-top">
+              <span class="av-macro-name">WTI 原油 (CL=F)</span>
+              <span class="av-macro-tag">原油参照</span>
+            </div>
+            <div class="av-macro-price" id="live-wti">--</div>
+            <div class="av-macro-meta" id="live-wti-chg">等待实时数据…</div>
+            <div class="av-macro-rule">国内航油出厂价基数：<strong>¥9,929/吨</strong> (2026-11-01)</div>
+          </div>
+
+          <div class="av-macro-card">
+            <div class="av-macro-top">
+              <span class="av-macro-name">美元/离岸人民币 (USD/CNH)</span>
+              <span class="av-macro-tag blue">盲区补齐</span>
+            </div>
+            <div class="av-macro-price" id="live-usdcnh">{base.usdcnhFallback.toFixed(4)}</div>
+            <div class="av-macro-meta" id="live-usdcnh-chg">等待实时数据…</div>
+            <div class="av-macro-rule">汇兑敏感度：每贬值 1% 拖累三大航净利约 <strong>28 亿元</strong></div>
+          </div>
+
+          <div class="av-macro-card">
+            <div class="av-macro-top">
+              <span class="av-macro-name">美债 10Y 收益率 (^TNX)</span>
+              <span class="av-macro-tag blue">租赁息差</span>
+            </div>
+            <div class="av-macro-price" id="live-us10y">{base.us10yFallbackPct.toFixed(2)}%</div>
+            <div class="av-macro-meta" id="live-us10y-chg">等待实时数据…</div>
+            <div class="av-macro-rule">利率下行直接放大飞机租赁商（卖水人）息差与估值</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Supply Cycle Timeline -->
+      <section class="av-section" aria-label="周期时间窗与交易节奏">
+        <div class="av-sec-head">
+          <h2>🗓️ 供给周期与交易节奏窗（铁律：股价提前 1–2 季度见顶）</h2>
+          <span class="av-sec-hint">三大航计划净增机队：2026 (33架) → 2027 (97架) → 2028 (117架)</span>
+        </div>
+        <div class="av-timeline-grid">
+          {aviationData.supplyTimeline.map((stage) => (
+            <div class={`av-stage-card stage-${stage.status}`}>
+              <div class="av-stage-head">
+                <span class="av-stage-period">{stage.period}</span>
+                <span class="av-stage-fleet">净增 +{stage.soeNetAdd} 架 · {stage.fleetGrowthPct}%</span>
+              </div>
+              <div class="av-stage-phase">{stage.phase}</div>
+              <p class="av-stage-action">{stage.action}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Interactive Elasticity & Stress-Test Simulator -->
+      <section class="av-section" aria-label="三大航盈利弹性与仓位压力测试">
+        <div class="av-sec-head">
+          <h2>🎛️ 2027E 三大航盈利弹性 & 动态仓位压力测试器</h2>
+          <div class="av-presets">
+            <button type="button" class="av-preset-btn" data-preset="base">基准现价</button>
+            <button type="button" class="av-preset-btn" data-preset="bull">戴维斯双击 ($80油)</button>
+            <button type="button" class="av-preset-btn" data-preset="oilshock">中东黑天鹅 ($125油)</button>
+            <button type="button" class="av-preset-btn" data-preset="weakdemand">需求证伪 (裸票价-6%)</button>
+          </div>
+        </div>
+
+        <div class="av-sim-grid">
+          <div class="av-sim-controls">
+            <label class="av-slider-item">
+              <div class="av-slider-head">
+                <span>布伦特原油假设 (2026E均价基准 $97)</span>
+                <strong id="sim-brent-val">${base.brentFallbackUsd.toFixed(0)} / bbl</strong>
+              </div>
+              <input type="range" id="sim-brent" min="60" max="140" step="1" value={Math.round(base.brentFallbackUsd)} />
+            </label>
+
+            <label class="av-slider-item">
+              <div class="av-slider-head">
+                <span>国内裸票价同比变化 (剔除燃油附加费)</span>
+                <strong id="sim-fare-val">+1.0%</strong>
+              </div>
+              <input type="range" id="sim-fare" min="-10" max="15" step="0.5" value="1" />
+            </label>
+
+            <label class="av-slider-item">
+              <div class="av-slider-head">
+                <span>行业客座率变动 (基准 86.4%)</span>
+                <strong id="sim-lf-val">+1.0 pp</strong>
+              </div>
+              <input type="range" id="sim-lf" min="-3" max="2" step="0.2" value="1" />
+            </label>
+
+            <label class="av-slider-item">
+              <div class="av-slider-head">
+                <span>USD/CNH 汇率变动 (正数=人民币贬值)</span>
+                <strong id="sim-fx-val">0.0%</strong>
+              </div>
+              <input type="range" id="sim-fx" min="-5" max="5" step="0.5" value="0" />
+            </label>
+
+            <label class="av-toggle-row">
+              <input type="checkbox" id="sim-passthrough" checked />
+              <span>
+                <strong>启用燃油附加费/价格纪律回吐修正 (35%)</strong>
+                <small>修正研报静态线性测算偏乐观问题：油价大跌时燃油附加费同步下调，扣减部分纸面省油弹性</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="av-sim-output">
+            <div class="av-sim-headline">
+              <div>
+                <div class="av-sim-label">2027E 三大航合计模拟净利润</div>
+                <div class="av-sim-profit" id="sim-profit">
+                  {initialSim.projectedProfitB >= 0 ? '+' : ''}{initialSim.projectedProfitB.toFixed(1)} 亿元
+                </div>
+              </div>
+              <div class="av-sim-delta">
+                <span>较 2026 基数 (-8.4亿)</span>
+                <strong id="sim-swing">{initialSim.swingVsBaseB >= 0 ? '+' : ''}{initialSim.swingVsBaseB.toFixed(1)} 亿</strong>
+              </div>
+            </div>
+
+            <div class="av-waterfall">
+              <div class="av-wf-row"><span>燃油成本节约 (税后)</span><strong id="wf-fuel">{initialSim.fuelSavingsB >= 0 ? '+' : ''}{initialSim.fuelSavingsB.toFixed(1)} 亿</strong></div>
+              <div class="av-wf-row"><span>附加费/纪律回吐修正</span><strong id="wf-giveback">{initialSim.surchargeGivebackB.toFixed(1)} 亿</strong></div>
+              <div class="av-wf-row"><span>裸票价弹性贡献</span><strong id="wf-fare">{initialSim.fareImpactB >= 0 ? '+' : ''}{initialSim.fareImpactB.toFixed(1)} 亿</strong></div>
+              <div class="av-wf-row"><span>客座率提升贡献</span><strong id="wf-lf">{initialSim.loadFactorImpactB >= 0 ? '+' : ''}{initialSim.loadFactorImpactB.toFixed(1)} 亿</strong></div>
+              <div class="av-wf-row"><span>美元负债汇兑损益</span><strong id="wf-fx">{initialSim.fxImpactB >= 0 ? '+' : ''}{initialSim.fxImpactB.toFixed(1)} 亿</strong></div>
+            </div>
+
+            <div class="av-alloc-box">
+              <div class="av-alloc-title">模型建议航空组合配比</div>
+              <div class="av-alloc-bar">
+                <div class="alloc-seg seg-leasing" id="alloc-bar-leasing" style={`width:${initialSim.allocation.leasing}%`}></div>
+                <div class="alloc-seg seg-lcc" id="alloc-bar-lcc" style={`width:${initialSim.allocation.lcc}%`}></div>
+                <div class="alloc-seg seg-soe" id="alloc-bar-soe" style={`width:${initialSim.allocation.soe}%`}></div>
+                <div class="alloc-seg seg-cash" id="alloc-bar-cash" style={`width:${initialSim.allocation.cash}%`}></div>
+              </div>
+              <div class="av-alloc-legend">
+                <span><i class="dot seg-leasing"></i>飞机租赁 <b id="alloc-leasing">{initialSim.allocation.leasing}%</b></span>
+                <span><i class="dot seg-lcc"></i>民营廉航 <b id="alloc-lcc">{initialSim.allocation.lcc}%</b></span>
+                <span><i class="dot seg-soe"></i>三大航弹性 <b id="alloc-soe">{initialSim.allocation.soe}%</b></span>
+                <span><i class="dot seg-cash"></i>现金防守 <b id="alloc-cash">{initialSim.allocation.cash}%</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7+2 Quantitative Pillars -->
+      <section class="av-section" aria-label="7+2 核心量化追踪支柱">
+        <div class="av-sec-head">
+          <h2>📊 7+2 核心量化追踪支柱（研报 7 指标 + 汇率/美债补盲）</h2>
+          <span class="av-sec-hint">行业运行基数截至 {aviationData.meta.asOfDate} · 实时指标自动高亮</span>
+        </div>
+        <div class="av-pillars-grid">
+          {aviationData.pillars.map((p) => (
+            <div class={`av-pillar-card status-${p.status}`} data-live-pillar={p.liveKey || ''}>
+              <div class="av-pillar-top">
+                <span class="av-pillar-cat">{p.category}</span>
+                <span class="av-pillar-cadence">{p.cadence}</span>
+              </div>
+              <div class="av-pillar-name">{p.name}</div>
+              <div class="av-pillar-val" id={p.liveKey ? `pillar-live-${p.liveKey}` : undefined}>{p.value}</div>
+              <div class="av-pillar-sub">{p.sub}</div>
+              <div class="av-pillar-threshold">{p.threshold}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Four-Camp Basket Live Table -->
+      <section class="av-section" aria-label="四大阵营实时行情与买方矩阵">
+        <div class="av-sec-head">
+          <h2>🧭 四大阵营标的实时行情与买方定价矩阵</h2>
+          <div class="av-filter-tabs" id="av-camp-tabs">
+            <button type="button" class="av-tab active" data-camp="all">全部 (10)</button>
+            <button type="button" class="av-tab" data-camp="leasing">飞机租赁 · 卖水人</button>
+            <button type="button" class="av-tab" data-camp="lcc">民营低成本</button>
+            <button type="button" class="av-tab" data-camp="soe">国有三大航</button>
+            <button type="button" class="av-tab" data-camp="airport">枢纽机场</button>
+            <button type="button" class="av-tab" data-camp="avoid">高负债警示</button>
+          </div>
+        </div>
+
+        <div class="av-table-wrap">
+          <table class="av-table">
+            <thead>
+              <tr>
+                <th>标的 / 代码</th>
+                <th>阵营定位</th>
+                <th class="num">最新价</th>
+                <th class="num">日涨跌</th>
+                <th>核心护城河 / 指标</th>
+                <th>油价敏感</th>
+                <th>买方策略点评</th>
+              </tr>
+            </thead>
+            <tbody id="av-basket-body">
+              {aviationData.basket.map((item) => (
+                <tr data-camp={item.camp} data-code={item.code}>
+                  <td>
+                    <div class="av-stock-name">{item.name}</div>
+                    <div class="av-stock-code">{item.code} · {item.market}</div>
+                  </td>
+                  <td>
+                    <span class={`av-camp-badge camp-${item.camp}`}>{item.campLabel}</span>
+                    <div class="av-stock-role">{item.role}</div>
+                  </td>
+                  <td class="num av-price-cell" data-price-for={item.code}>--</td>
+                  <td class="num av-chg-cell" data-chg-for={item.code}>--</td>
+                  <td class="av-metric-cell">{item.keyMetric}</td>
+                  <td>
+                    <span class={`av-sens-tag sens-${item.oilSensitivity === '极高' ? 'high' : item.oilSensitivity === '极低' ? 'low' : 'mid'}`}>
+                      {item.oilSensitivity}
+                    </span>
+                  </td>
+                  <td class="av-note-cell">{item.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="av-footer">
+        <p>
+          ⚠️ 免责声明：本量化追踪系统仅用于行业周期指标监控与情景推演，数据源自公开研报与第三方行情接口，不构成任何投资建议或买卖指令。
+        </p>
+        <p class="av-footer-sub">
+          财经早餐 · 航空周期量化追踪终端 · 配置文件：<code>data/aviation_cycle.json</code> · 接口：<code>/api/aviation-quant</code>
+        </p>
+      </footer>
+    </div>
+
+    <style is:global>
+      .av-page {
+        --av-bg: #0a0505;
+        --av-panel: #111318;
+        --av-card: #161920;
+        --av-border: #242834;
+        --av-text: #f5f7fa;
+        --av-muted: #8b93a1;
+        --av-red: #e60000;
+        --av-up: #ff6b6b;
+        --av-down: #2dd4a0;
+        --av-amber: #fbbf24;
+        --av-blue: #60a5fa;
+        --av-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 24px 20px 64px;
+        color: var(--av-text);
+      }
+
+      /* Topbar */
+      .av-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--av-border);
+        font-size: 13px;
+      }
+      .av-topbar-left, .av-topbar-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .av-back-link, .av-source-link {
+        color: #e5e7eb;
+        text-decoration: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: var(--av-card);
+        border: 1px solid var(--av-border);
+        transition: border-color 150ms ease, color 150ms ease;
+      }
+      .av-back-link:hover, .av-source-link:hover {
+        border-color: var(--av-red);
+        color: #fff;
+      }
+      .av-sep { color: var(--av-muted); }
+      .av-crumb { color: var(--av-muted); font-weight: 500; }
+      .av-refresh-btn {
+        background: rgba(230, 0, 0, 0.14);
+        color: #ff8080;
+        border: 1px solid rgba(230, 0, 0, 0.35);
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .av-refresh-btn:hover { background: rgba(230, 0, 0, 0.24); color: #fff; }
+      .av-sync-time {
+        font-family: var(--av-mono);
+        font-size: 12px;
+        color: var(--av-muted);
+      }
+
+      /* Hero */
+      .av-hero {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 20px;
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(230, 0, 0, 0.09) 0%, var(--av-panel) 55%);
+        border: 1px solid rgba(230, 0, 0, 0.25);
+        border-radius: 12px;
+        margin-bottom: 28px;
+      }
+      .av-kicker {
+        font-family: var(--av-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: #ff6b6b;
+        margin-bottom: 8px;
+      }
+      .av-h1 {
+        font-size: 1.85rem;
+        margin: 0 0 10px;
+        line-height: 1.25;
+      }
+      .av-lead {
+        font-size: 14px;
+        color: #b4bcc8;
+        margin: 0 0 16px;
+        line-height: 1.65;
+      }
+      .av-regime-box {
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid var(--av-border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .av-regime-pill {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 3px 12px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+      }
+      .av-regime-pill.regime-strong_long { color: #2dd4a0; background: rgba(45, 212, 160, 0.16); border: 1px solid rgba(45, 212, 160, 0.35); }
+      .av-regime-pill.regime-accumulate { color: #fbbf24; background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.35); }
+      .av-regime-pill.regime-neutral { color: #93c5fd; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.35); }
+      .av-regime-pill.regime-defensive { color: #ff6b6b; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35); }
+      .av-regime-advice {
+        margin: 0;
+        font-size: 13px;
+        color: #d1d5db;
+      }
+      .av-flags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .av-flag-item {
+        font-size: 12px;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--av-border);
+        padding: 4px 10px;
+        border-radius: 6px;
+      }
+
+      /* Gauge */
+      .av-gauge-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--av-border);
+        border-radius: 10px;
+        padding: 18px;
+      }
+      .av-gauge-wrap {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        margin: 0 auto;
+      }
+      .av-gauge-svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .av-gauge-track {
+        fill: none;
+        stroke: #242834;
+        stroke-width: 10;
+      }
+      .av-gauge-progress {
+        fill: none;
+        stroke: #fbbf24;
+        stroke-width: 10;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 400ms ease, stroke 300ms ease;
+      }
+      .av-gauge-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .av-gauge-num {
+        font-family: var(--av-mono);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .av-gauge-sub {
+        font-size: 11px;
+        color: var(--av-muted);
+        margin-top: 4px;
+      }
+      .av-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .av-bar-row {
+        display: grid;
+        grid-template-columns: 64px 1fr 44px;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      .av-bar-row strong {
+        font-family: var(--av-mono);
+        text-align: right;
+        font-size: 12px;
+      }
+      .av-bar-track {
+        height: 6px;
+        background: #232834;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .av-bar-fill {
+        height: 100%;
+        background: #2dd4a0;
+        border-radius: 999px;
+        transition: width 350ms ease;
+      }
+      .av-bar-fill.accent { background: #fbbf24; }
+
+      /* Sections */
+      .av-section {
+        margin-bottom: 28px;
+        padding: 22px;
+        background: var(--av-panel);
+        border: 1px solid var(--av-border);
+        border-radius: 12px;
+      }
+      .av-sec-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--av-border);
+      }
+      .av-sec-head h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+      .av-sec-hint {
+        font-size: 12px;
+        color: var(--av-muted);
+      }
+
+      /* Macro Grid */
+      .av-macro-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .av-macro-card {
+        background: var(--av-card);
+        border: 1px solid var(--av-border);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .av-macro-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .av-macro-name { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+      .av-macro-tag {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(230, 0, 0, 0.14);
+        color: #ff8080;
+      }
+      .av-macro-tag.blue {
+        background: rgba(59, 130, 246, 0.14);
+        color: #93c5fd;
+      }
+      .av-macro-price {
+        font-family: var(--av-mono);
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      .av-macro-meta {
+        font-family: var(--av-mono);
+        font-size: 12px;
+        color: var(--av-muted);
+        margin-bottom: 10px;
+      }
+      .av-macro-rule {
+        font-size: 12px;
+        color: #9ca3af;
+        border-top: 1px dashed var(--av-border);
+        padding-top: 8px;
+        line-height: 1.45;
+      }
+
+      /* Timeline */
+      .av-timeline-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .av-stage-card {
+        background: var(--av-card);
+        border: 1px solid var(--av-border);
+        border-top: 3px solid var(--av-border);
+        border-radius: 8px;
+        padding: 14px;
+      }
+      .av-stage-card.stage-current { border-top-color: #fbbf24; background: rgba(251, 191, 36, 0.05); }
+      .av-stage-card.stage-window { border-top-color: #2dd4a0; }
+      .av-stage-card.stage-caution { border-top-color: #60a5fa; }
+      .av-stage-card.stage-exit { border-top-color: #ef4444; }
+      .av-stage-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .av-stage-period {
+        font-family: var(--av-mono);
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .av-stage-fleet {
+        font-family: var(--av-mono);
+        font-size: 11px;
+        color: var(--av-muted);
+      }
+      .av-stage-phase {
+        font-size: 13px;
+        font-weight: 600;
+        color: #f3f4f6;
+        margin-bottom: 6px;
+      }
+      .av-stage-action {
+        margin: 0;
+        font-size: 12px;
+        color: #9ca3af;
+        line-height: 1.55;
+      }
+
+      /* Simulator */
+      .av-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .av-preset-btn {
+        background: var(--av-card);
+        color: #d1d5db;
+        border: 1px solid var(--av-border);
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .av-preset-btn:hover { border-color: var(--av-red); color: #fff; }
+      .av-sim-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 20px;
+      }
+      .av-sim-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        background: var(--av-card);
+        border: 1px solid var(--av-border);
+        border-radius: 10px;
+        padding: 18px;
+      }
+      .av-slider-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .av-slider-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #d1d5db;
+      }
+      .av-slider-head strong {
+        font-family: var(--av-mono);
+        color: #fbbf24;
+      }
+      .av-slider-item input[type="range"] {
+        width: 100%;
+        accent-color: #e60000;
+        cursor: pointer;
+      }
+      .av-toggle-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--av-border);
+        font-size: 12px;
+        color: #d1d5db;
+        cursor: pointer;
+      }
+      .av-toggle-row input { margin-top: 3px; accent-color: #e60000; }
+      .av-toggle-row small {
+        display: block;
+        color: var(--av-muted);
+        margin-top: 2px;
+        line-height: 1.45;
+      }
+
+      .av-sim-output {
+        background: var(--av-card);
+        border: 1px solid var(--av-border);
+        border-radius: 10px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .av-sim-headline {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--av-border);
+      }
+      .av-sim-label { font-size: 12px; color: var(--av-muted); margin-bottom: 4px; }
+      .av-sim-profit {
+        font-family: var(--av-mono);
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: #2dd4a0;
+      }
+      .av-sim-profit.neg { color: #ff6b6b; }
+      .av-sim-delta {
+        text-align: right;
+        font-size: 12px;
+        color: var(--av-muted);
+      }
+      .av-sim-delta strong {
+        display: block;
+        font-family: var(--av-mono);
+        font-size: 15px;
+        color: #f3f4f6;
+        margin-top: 2px;
+      }
+      .av-waterfall {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .av-wf-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #cbd5e1;
+      }
+      .av-wf-row strong { font-family: var(--av-mono); }
+
+      .av-alloc-box {
+        padding-top: 12px;
+        border-top: 1px solid var(--av-border);
+      }
+      .av-alloc-title {
+        font-size: 12px;
+        color: var(--av-muted);
+        margin-bottom: 8px;
+      }
+      .av-alloc-bar {
+        display: flex;
+        height: 10px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #232834;
+        margin-bottom: 10px;
+      }
+      .alloc-seg { transition: width 300ms ease; }
+      .seg-leasing { background: #3b82f6; }
+      .seg-lcc { background: #2dd4a0; }
+      .seg-soe { background: #f59e0b; }
+      .seg-cash { background: #6b7280; }
+      .av-alloc-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 12px;
+        color: #cbd5e1;
+      }
+      .av-alloc-legend .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+
+      /* 7+2 Pillars */
+      .av-pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .av-pillar-card {
+        background: var(--av-card);
+        border: 1px solid var(--av-border);
+        border-left: 3px solid var(--av-border);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .av-pillar-card.status-bullish { border-left-color: #2dd4a0; }
+      .av-pillar-card.status-watch { border-left-color: #fbbf24; }
+      .av-pillar-card.status-neutral { border-left-color: #60a5fa; }
+      .av-pillar-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--av-muted);
+        margin-bottom: 6px;
+      }
+      .av-pillar-cadence {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+      .av-pillar-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+      .av-pillar-val {
+        font-family: var(--av-mono);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #fafafa;
+        margin-bottom: 4px;
+      }
+      .av-pillar-sub { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+      .av-pillar-threshold {
+        font-size: 11px;
+        color: #cbd5e1;
+        padding-top: 6px;
+        border-top: 1px dashed var(--av-border);
+      }
+
+      /* Basket Table */
+      .av-filter-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .av-tab {
+        background: var(--av-card);
+        color: #9ca3af;
+        border: 1px solid var(--av-border);
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .av-tab.active, .av-tab:hover {
+        background: rgba(230, 0, 0, 0.16);
+        border-color: rgba(230, 0, 0, 0.45);
+        color: #fff;
+      }
+      .av-table-wrap {
+        overflow-x: auto;
+      }
+      .av-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .av-table th {
+        text-align: left;
+        padding: 10px 12px;
+        font-size: 12px;
+        color: var(--av-muted);
+        border-bottom: 1px solid var(--av-border);
+        white-space: nowrap;
+      }
+      .av-table td {
+        padding: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        vertical-align: top;
+      }
+      .av-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+      .av-table .num {
+        text-align: right;
+        font-family: var(--av-mono);
+        white-space: nowrap;
+      }
+      .av-stock-name { font-weight: 600; color: #fafafa; }
+      .av-stock-code { font-family: var(--av-mono); font-size: 11px; color: var(--av-muted); }
+      .av-stock-role { font-size: 11px; color: var(--av-muted); margin-top: 4px; }
+      .av-camp-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+      .camp-leasing { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+      .camp-lcc { background: rgba(45, 212, 160, 0.16); color: #2dd4a0; }
+      .camp-soe { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+      .camp-airport { background: rgba(156, 163, 175, 0.16); color: #d1d5db; }
+      .camp-avoid { background: rgba(239, 68, 68, 0.18); color: #ff6b6b; }
+      .av-sens-tag {
+        display: inline-block;
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 4px;
+      }
+      .sens-high { background: rgba(239, 68, 68, 0.15); color: #ff8080; }
+      .sens-mid { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+      .sens-low { background: rgba(45, 212, 160, 0.15); color: #2dd4a0; }
+      .av-metric-cell, .av-note-cell { color: #cbd5e1; line-height: 1.5; max-width: 260px; }
+      .up { color: #ff6b6b; }
+      .down { color: #2dd4a0; }
+
+      /* Footer */
+      .av-footer {
+        text-align: center;
+        font-size: 12px;
+        color: var(--av-muted);
+        padding-top: 12px;
+        line-height: 1.7;
+      }
+      .av-footer code {
+        background: var(--av-card);
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: #cbd5e1;
+      }
+
+      @media (max-width: 1024px) {
+        .av-hero, .av-sim-grid { grid-template-columns: 1fr; }
+        .av-macro-grid, .av-timeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .av-pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 640px) {
+        .av-macro-grid, .av-timeline-grid, .av-pillars-grid { grid-template-columns: 1fr; }
+        .av-h1 { font-size: 1.45rem; }
+      }
+    </style>
+
+    <script>
+      import aviationData from '../../data/aviation_cycle.json';
+      import { computeCycleScore, simulateSoeElasticity } from '../utils/aviation-quant';
+
+      const base = aviationData.baseline;
+      const model = aviationData.elasticityModel;
+      const RING_C = 2 * Math.PI * 54;
+
+      let liveState = {
+        brent: base.brentFallbackUsd,
+        usdcnh: base.usdcnhFallback,
+        us10y: base.us10yFallbackPct,
+      };
+
+      function fmtSigned(val: number, suffix = '') {
+        return `${val >= 0 ? '+' : ''}${val.toFixed(1)}${suffix}`;
+      }
+
+      function fmtChg(chg: number | null | undefined) {
+        if (typeof chg !== 'number') return { text: '--', cls: '' };
+        return {
+          text: `${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%`,
+          cls: chg > 0 ? 'up' : chg < 0 ? 'down' : '',
+        };
+      }
+
+      function renderScore() {
+        const res = computeCycleScore({
+          fleetGrowthPct: base.fleetGrowth10mPct,
+          supplyDemandSpreadPp: base.supplyDemandSpreadPp,
+          loadFactorPct: base.loadFactorPct,
+          bareFareYoyPct: 3.5,
+          brentUsd: liveState.brent,
+          usdcnh: liveState.usdcnh,
+          intlRecoveryPct: base.intlRecoveryPct,
+          us10yPct: liveState.us10y,
+          windowPhase: 'window',
+        });
+
+        const scoreEl = document.getElementById('av-score-num');
+        const ringEl = document.getElementById('av-gauge-ring');
+        const pillEl = document.getElementById('av-regime-pill');
+        const adviceEl = document.getElementById('av-regime-advice');
+        const flagsEl = document.getElementById('av-flags');
+
+        if (scoreEl) scoreEl.textContent = String(res.total);
+        if (ringEl) {
+          ringEl.setAttribute('stroke-dashoffset', String(RING_C * (1 - res.total / 100)));
+          const color =
+            res.regime === 'STRONG_LONG' ? '#2dd4a0'
+              : res.regime === 'ACCUMULATE' ? '#fbbf24'
+                : res.regime === 'NEUTRAL' ? '#60a5fa' : '#ff6b6b';
+          ringEl.setAttribute('stroke', color);
+        }
+        if (pillEl) {
+          pillEl.textContent = res.regimeLabel;
+          pillEl.className = `av-regime-pill regime-${res.regime.toLowerCase()}`;
+        }
+        if (adviceEl) adviceEl.textContent = res.regimeAdvice;
+        if (flagsEl) {
+          flagsEl.innerHTML = res.flags.map((f) => `<span class="av-flag-item">• ${f}</span>`).join('');
+        }
+
+        const setBar = (id: string, valId: string, val: number, max: number) => {
+          const b = document.getElementById(id);
+          const v = document.getElementById(valId);
+          if (b) b.style.width = `${(val / max) * 100}%`;
+          if (v) v.textContent = `${val}/${max}`;
+        };
+        setBar('bar-supply', 'val-supply', res.breakdown.supply, 25);
+        setBar('bar-demand', 'val-demand', res.breakdown.demandPrice, 25);
+        setBar('bar-macro', 'val-macro', res.breakdown.macroCost, 30);
+        setBar('bar-window', 'val-window', res.breakdown.windowIntl, 20);
+      }
+
+      function runSimulator() {
+        const brentEl = document.getElementById('sim-brent') as HTMLInputElement | null;
+        const fareEl = document.getElementById('sim-fare') as HTMLInputElement | null;
+        const lfEl = document.getElementById('sim-lf') as HTMLInputElement | null;
+        const fxEl = document.getElementById('sim-fx') as HTMLInputElement | null;
+        const ptEl = document.getElementById('sim-passthrough') as HTMLInputElement | null;
+        if (!brentEl || !fareEl || !lfEl || !fxEl || !ptEl) return;
+
+        const brentUsd = Number(brentEl.value);
+        const fareChangePct = Number(fareEl.value);
+        const loadFactorDeltaPp = Number(lfEl.value);
+        const fxChangePct = Number(fxEl.value);
+        const applyFuelPassThrough = ptEl.checked;
+
+        const setText = (id: string, txt: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+
+        setText('sim-brent-val', `$${brentUsd.toFixed(0)} / bbl`);
+        setText('sim-fare-val', `${fareChangePct >= 0 ? '+' : ''}${fareChangePct.toFixed(1)}%`);
+        setText('sim-lf-val', `${loadFactorDeltaPp >= 0 ? '+' : ''}${loadFactorDeltaPp.toFixed(1)} pp`);
+        setText('sim-fx-val', `${fxChangePct >= 0 ? '+' : ''}${fxChangePct.toFixed(1)}%`);
+
+        const out = simulateSoeElasticity({
+          baseProfitB: model.soeBaseNetProfit2026B,
+          soeFuelCostAnnualB: model.soeFuelCostAnnualB,
+          brentBaselineUsd: model.brentBaselineUsd,
+          fare1PctProfitImpactB: model.fare1PctProfitImpactB,
+          loadFactor1PpProfitImpactB: model.loadFactor1PpProfitImpactB,
+          fx1PctProfitImpactB: model.fx1PctProfitImpactB,
+          fuelSurchargePassThroughRatio: model.fuelSurchargePassThroughRatio,
+          brentUsd,
+          fareChangePct,
+          loadFactorDeltaPp,
+          fxChangePct,
+          applyFuelPassThrough,
+        });
+
+        const profitEl = document.getElementById('sim-profit');
+        if (profitEl) {
+          profitEl.textContent = `${fmtSigned(out.projectedProfitB)} 亿元`;
+          profitEl.classList.toggle('neg', out.projectedProfitB < 0);
+        }
+        setText('sim-swing', `${fmtSigned(out.swingVsBaseB)} 亿`);
+        setText('wf-fuel', `${fmtSigned(out.fuelSavingsB)} 亿`);
+        setText('wf-giveback', `${out.surchargeGivebackB.toFixed(1)} 亿`);
+        setText('wf-fare', `${fmtSigned(out.fareImpactB)} 亿`);
+        setText('wf-lf', `${fmtSigned(out.loadFactorImpactB)} 亿`);
+        setText('wf-fx', `${fmtSigned(out.fxImpactB)} 亿`);
+
+        const setAlloc = (key: 'leasing' | 'lcc' | 'soe' | 'cash', val: number) => {
+          const bar = document.getElementById(`alloc-bar-${key}`);
+          const lbl = document.getElementById(`alloc-${key}`);
+          if (bar) bar.style.width = `${val}%`;
+          if (lbl) lbl.textContent = `${val}%`;
+        };
+        setAlloc('leasing', out.allocation.leasing);
+        setAlloc('lcc', out.allocation.lcc);
+        setAlloc('soe', out.allocation.soe);
+        setAlloc('cash', out.allocation.cash);
+      }
+
+      async function fetchLiveData(force = false) {
+        const syncEl = document.getElementById('av-sync-time');
+        if (syncEl) syncEl.textContent = '正在刷新实时行情…';
+        try {
+          const res = await fetch(`/api/aviation-quant${force ? '?refresh=1' : ''}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          // Update macro cards & pillars
+          const m = data.macro || {};
+          if (m.brent?.price) {
+            liveState.brent = m.brent.price;
+            const el = document.getElementById('live-brent');
+            const chgEl = document.getElementById('live-brent-chg');
+            const pEl = document.getElementById('pillar-live-brent');
+            const c = fmtChg(m.brent.changePct);
+            if (el) el.textContent = `$${m.brent.price.toFixed(2)}`;
+            if (chgEl) { chgEl.textContent = `日变动 ${c.text}`; chgEl.className = `av-macro-meta ${c.cls}`; }
+            if (pEl) pEl.textContent = `$${m.brent.price.toFixed(2)}/bbl`;
+            const simBrent = document.getElementById('sim-brent') as HTMLInputElement | null;
+            if (simBrent && !force) {
+              simBrent.value = String(Math.round(Math.min(140, Math.max(60, m.brent.price))));
+            }
+          }
+          if (m.wti?.price) {
+            const el = document.getElementById('live-wti');
+            const chgEl = document.getElementById('live-wti-chg');
+            const c = fmtChg(m.wti.changePct);
+            if (el) el.textContent = `$${m.wti.price.toFixed(2)}`;
+            if (chgEl) { chgEl.textContent = `日变动 ${c.text}`; chgEl.className = `av-macro-meta ${c.cls}`; }
+          }
+          if (m.usdcnh?.price) {
+            liveState.usdcnh = m.usdcnh.price;
+            const el = document.getElementById('live-usdcnh');
+            const chgEl = document.getElementById('live-usdcnh-chg');
+            const pEl = document.getElementById('pillar-live-usdcnh');
+            const c = fmtChg(m.usdcnh.changePct);
+            if (el) el.textContent = m.usdcnh.price.toFixed(4);
+            if (chgEl) { chgEl.textContent = `日变动 ${c.text}`; chgEl.className = `av-macro-meta ${c.cls}`; }
+            if (pEl) pEl.textContent = m.usdcnh.price.toFixed(4);
+          }
+          if (m.us10y?.price) {
+            liveState.us10y = m.us10y.price;
+            const el = document.getElementById('live-us10y');
+            const chgEl = document.getElementById('live-us10y-chg');
+            const pEl = document.getElementById('pillar-live-us10y');
+            const c = fmtChg(m.us10y.changePct);
+            if (el) el.textContent = `${m.us10y.price.toFixed(2)}%`;
+            if (chgEl) { chgEl.textContent = `日变动 ${c.text}`; chgEl.className = `av-macro-meta ${c.cls}`; }
+            if (pEl) pEl.textContent = `${m.us10y.price.toFixed(2)}%`;
+          }
+
+          // Update stock basket
+          const stocks = data.stocks || {};
+          for (const [code, q] of Object.entries<any>(stocks)) {
+            if (!q || typeof q.price !== 'number') continue;
+            const pCell = document.querySelector(`[data-price-for="${code}"]`);
+            const cCell = document.querySelector(`[data-chg-for="${code}"]`);
+            const c = fmtChg(q.changePct);
+            if (pCell) pCell.textContent = q.price.toFixed(2);
+            if (cCell) {
+              cCell.textContent = c.text;
+              cCell.className = `num av-chg-cell ${c.cls}`;
+            }
+          }
+
+          renderScore();
+          runSimulator();
+
+          if (syncEl) {
+            const ts = new Date(data.asOf || Date.now()).toLocaleTimeString('zh-CN', { hour12: false });
+            syncEl.textContent = `实时行情已更新 ${ts}${data.cached ? ' (缓存)' : ''}`;
+          }
+        } catch {
+          if (syncEl) syncEl.textContent = '实时接口暂不可达 · 已展示基准数据';
+        }
+      }
+
+      // Bind simulator inputs
+      ['sim-brent', 'sim-fare', 'sim-lf', 'sim-fx', 'sim-passthrough'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', runSimulator);
+        document.getElementById(id)?.addEventListener('change', runSimulator);
+      });
+
+      // Bind presets
+      const presets: Record<string, { brent: number; fare: number; lf: number; fx: number }> = {
+        base: { brent: Math.round(liveState.brent), fare: 1, lf: 1, fx: 0 },
+        bull: { brent: 80, fare: 3, lf: 1.2, fx: -2 },
+        oilshock: { brent: 125, fare: 0, lf: -1, fx: 2.5 },
+        weakdemand: { brent: 82, fare: -6, lf: -2, fx: 1 },
+      };
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-preset') || 'base';
+          const p = key === 'base' ? { ...presets.base, brent: Math.round(liveState.brent) } : presets[key];
+          if (!p) return;
+          (document.getElementById('sim-brent') as HTMLInputElement).value = String(p.brent);
+          (document.getElementById('sim-fare') as HTMLInputElement).value = String(p.fare);
+          (document.getElementById('sim-lf') as HTMLInputElement).value = String(p.lf);
+          (document.getElementById('sim-fx') as HTMLInputElement).value = String(p.fx);
+          runSimulator();
+        });
+      });
+
+      // Bind camp filter tabs
+      document.querySelectorAll('#av-camp-tabs .av-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('#av-camp-tabs .av-tab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          const camp = tab.getAttribute('data-camp');
+          document.querySelectorAll('#av-basket-body tr').forEach((row) => {
+            const rCamp = row.getAttribute('data-camp');
+            (row as HTMLElement).style.display = camp === 'all' || rCamp === camp ? '' : 'none';
+          });
+        });
+      });
+
+      document.getElementById('av-refresh-btn')?.addEventListener('click', () => fetchLiveData(true));
+
+      runSimulator();
+      fetchLiveData(false);
+    </script>
+  </body>
+</html>
