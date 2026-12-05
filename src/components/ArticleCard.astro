@@ -11,27 +11,33 @@ interface Props {
   tagColor?: string;
   tagTextColor?: string;
   index?: number;
+  isLatest?: boolean;
 }
 
 const { 
   id, 
   title, 
-  date, 
+  date: _date, 
   formattedDate, 
   tag, 
   tagColor = 'var(--color-accent-dim)',
   tagTextColor = 'var(--color-accent)',
-  index = 0
+  index = 0,
+  isLatest = false,
 } = Astro.props;
+
+// Cap animation delay so expanded articles appear immediately instead of waiting seconds
+const animDelayMs = Math.min(index, 5) * 45;
 ---
 
 <a 
   href={`/docs/${id}`} 
-  class="article-card"
-  style={`animation-delay: ${index * 80}ms`}
+  class={`article-card${isLatest ? ' is-latest' : ''}`}
+  style={`animation-delay: ${animDelayMs}ms`}
 >
   <div class="article-card-inner">
     <div class="article-meta">
+      {isLatest && <span class="article-new-badge">NEW · 最新</span>}
       <span class="tag" style={`background: ${tagColor}; color: ${tagTextColor}`}>
         {tag}
       </span>
@@ -76,6 +82,23 @@ const {
     transition: opacity var(--transition-base);
   }
   
+  .article-card.is-latest {
+    border-color: rgba(230, 0, 0, 0.35);
+    background: linear-gradient(135deg, rgba(230, 0, 0, 0.08) 0%, var(--color-bg-card) 60%);
+  }
+
+  .article-new-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
   .article-card:hover {
     background: var(--color-bg-hover);
     border-color: rgba(230, 0, 0, 0.35);
@@ -160,7 +183,24 @@ const {
   
   /* Touch device optimization */
   @media (hover: none) {
-    .article-card:hover {
+    .article-card.is-latest {
+    border-color: rgba(230, 0, 0, 0.35);
+    background: linear-gradient(135deg, rgba(230, 0, 0, 0.08) 0%, var(--color-bg-card) 60%);
+  }
+
+  .article-new-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .article-card:hover {
       transform: none;
       box-shadow: none;
     }
