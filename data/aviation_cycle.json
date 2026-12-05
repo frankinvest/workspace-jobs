@@ -1,13 +1,13 @@
 {
   "meta": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "asOfDate": "2026-12-05",
     "sourceArticle": {
       "title": "结构性机会浅谈——民航业分析",
       "url": "/docs/jjc-20261205-001-%E5%8E%9F%E6%96%87",
       "date": "2026-12-05"
     },
-    "updateCadence": "宏观油价/汇率/股价实时刷新(5分钟缓存) · 行业运行指标月度更新"
+    "updateCadence": "宏观油价/汇率/中国股市行情实时刷新(5分钟缓存) · 行业运行指标月度更新"
   },
   "baseline": {
     "rpkYoyPct": 4.9,
@@ -51,7 +51,7 @@
       "status": "current",
       "soeNetAdd": 33,
       "fleetGrowthPct": 1.4,
-      "action": "紧盯布伦特原油跌破 $85 拐点；租赁与廉航打底，三大航轻仓观察"
+      "action": "紧盯布伦特原油跌破 $85 拐点；港股通租赁与A股廉航打底，三大航轻仓观察"
     },
     {
       "period": "2027 H1",
@@ -94,7 +94,7 @@
       "category": "供需格局",
       "name": "行业客座率",
       "value": "86.4%",
-      "sub": "较2019年 +3.2 pp · 廉航 93.4%",
+      "sub": "较2019年 +3.2 pp · 春秋 93.4%",
       "threshold": "~88% 逼近天花板 · <85% 转弱",
       "status": "bullish",
       "cadence": "月度"
@@ -114,7 +114,7 @@
       "category": "成本护城河",
       "name": "扣油座公里成本差",
       "value": "-39%",
-      "sub": "廉航 ¥0.185 vs 三大航 ¥0.266–0.302",
+      "sub": "春秋 ¥0.185 vs 三大航 ¥0.266–0.302",
       "threshold": "决定穿越油价周期的唯一护城河",
       "status": "neutral",
       "cadence": "季度"
@@ -133,7 +133,7 @@
     {
       "id": "fleet",
       "category": "供给刚性",
-      "name": "上市航司净增机队",
+      "name": "A股上市航司净增机队",
       "value": "+1.4%",
       "sub": "10M26 仅净增46架 · 全球积压17,037架",
       "threshold": "2026(33)→2027(97)→2028(117)",
@@ -167,7 +167,7 @@
       "name": "美债 10Y 收益率",
       "value": "实时接入",
       "sub": "决定飞机租赁商(卖水人)融资息差",
-      "threshold": "利率下行放大租赁商估值与息差",
+      "threshold": "利率下行放大中银航空租赁息差与估值",
       "status": "watch",
       "cadence": "实时",
       "liveKey": "us10y"
@@ -176,123 +176,146 @@
   "basket": [
     {
       "code": "2588.HK",
-      "market": "HK",
+      "market": "港股通",
       "name": "中银航空租赁",
       "camp": "leasing",
       "campLabel": "飞机租赁 · 卖水人",
-      "role": "高胜率底仓",
-      "keyMetric": "直接吃OEM交付瓶颈红利",
+      "role": "高胜率底仓首选",
+      "articleClue": "文中「最看好的卖水人：受益OEM交付瓶颈、几乎无原油直接敏感度」",
+      "keyMetric": "央企中行控股 · 亚洲最大飞机租赁商 · 租金率上行",
       "oilSensitivity": "极低",
       "riskLevel": "低",
-      "note": "不扛油价与航司运营杠杆，核心盯租金率与美债利率"
+      "note": "中国股市最纯正的飞机供给紧缺载体，不扛航司油价与运营杠杆，核心盯租金率与美债利率"
     },
     {
-      "code": "AER",
-      "market": "US",
-      "name": "AerCap",
+      "code": "000415",
+      "market": "A股深市",
+      "name": "渤海租赁",
       "camp": "leasing",
       "campLabel": "飞机租赁 · 卖水人",
-      "role": "全球龙头卖水人",
-      "keyMetric": "全球最大机队 · 老旧机续租溢价",
-      "oilSensitivity": "极低",
-      "riskLevel": "低",
-      "note": "全球航空供给紧缺最纯正的资产重估载体"
+      "role": "A股唯一租赁映射",
+      "articleClue": "A股境内唯一对应「飞机租赁卖水人」赛道标的（控股全球前三Avolon）",
+      "keyMetric": "旗下Avolon机队价值重估 · 但母公司负债率偏高",
+      "oilSensitivity": "低",
+      "riskLevel": "中高",
+      "note": "纯A股账户博弈飞机租金上行的唯一选择，但财务费用与历史包袱重，质地不及2588.HK"
     },
     {
       "code": "601021",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "春秋航空",
       "camp": "lcc",
       "campLabel": "民营低成本 · 阿尔法",
       "role": "复利核心底仓",
-      "keyMetric": "扣油CASK ¥0.185 · 客座率93%+",
+      "articleClue": "文中明示「扣油CASK ¥0.185(低39%)、常年93–94%客座率、单一机型、可能具护城河」",
+      "keyMetric": "扣油CASK ¥0.185 · 客座率93.4% · 连续盈利",
       "oilSensitivity": "中",
       "riskLevel": "中低",
-      "note": "唯一具备持久成本护城河的航司，穿越周期持续盈利"
+      "note": "A股唯一具备持久成本护城河的航司，穿越百元油价依然赚钱；估值已含溢价，适合做核心底仓"
     },
     {
       "code": "603885",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "吉祥航空",
       "camp": "lcc",
       "campLabel": "民营精细化 · 阿尔法",
       "role": "均衡成长标的",
-      "keyMetric": "民营高效运营 · 国际洲际线弹性",
+      "articleClue": "文中「前9月全部盈利的4家民营上市航司」主力成员之一",
+      "keyMetric": "吉祥+九元双品牌 · 成本优于三大航 · 洲际宽体机",
       "oilSensitivity": "中高",
       "riskLevel": "中",
-      "note": "成本控制优于三大航，兼具宽体机国际修复弹性"
+      "note": "兼具民营成本纪律与上海枢纽国际洲际线修复弹性，赔率与胜率介于春秋与三大航之间"
+    },
+    {
+      "code": "002928",
+      "market": "A股深市",
+      "name": "华夏航空",
+      "camp": "lcc",
+      "campLabel": "民营支线 · 差异化",
+      "role": "避开高铁锋芒",
+      "articleClue": "文中「前9月盈利的4家民营航司」之一 · 支线独飞规避干线高铁分流",
+      "keyMetric": "支线独飞占比高 · 机构/地方运力采购模式",
+      "oilSensitivity": "中",
+      "riskLevel": "中",
+      "note": "专注三四线支线网络，受高铁替代冲击远小于干线，机队利用率修复带动业绩释放"
     },
     {
       "code": "600029",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "南方航空",
       "camp": "soe",
       "campLabel": "国有三大航 · 高弹性期权",
       "role": "原油回落最高弹性",
-      "keyMetric": "国内最大机队 · 油价10%≈52.5亿成本",
+      "articleClue": "文中明示「国内机队最大、油价涨跌10%≈52.53亿成本(为25年净利6倍)的最敏感大航」",
+      "keyMetric": "国内最大机队 · 油价10%≈52.5亿 · 26→28净增领先",
       "oilSensitivity": "极高",
       "riskLevel": "高",
-      "note": "做空油价+做多国内票价的杠杆载体，仅做波段"
+      "note": "A股“做空原油+博弈国内票价”的最纯杠杆期权；仅在布油破$85窗口做波段，严控回撤"
     },
     {
       "code": "601111",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "中国国航",
       "camp": "soe",
       "campLabel": "国有三大航 · 高弹性期权",
       "role": "公商务与国际线龙头",
-      "keyMetric": "北京两场枢纽 · 高端公商务占比高",
+      "articleClue": "文中「高国际/公商务占比、大宽体机队、受益中美航线恢复」的核心大航",
+      "keyMetric": "北京两场枢纽 · 最高公商务与欧美航线占比",
       "oilSensitivity": "极高",
       "riskLevel": "高",
-      "note": "中美航线修复与公商务回暖的最大受益者"
+      "note": "公商务票价弹性与中美航线增班的最大受益者；高负债+汇率敏感，不可当长线价值股拿"
     },
     {
       "code": "600115",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "中国东航",
       "camp": "soe",
       "campLabel": "国有三大航 · 高弹性期权",
       "role": "上海枢纽弹性标的",
-      "keyMetric": "上海主基地 · C919首发主力运营商",
+      "articleClue": "文中「三大航前9月合计亏84.35亿、国产大飞机主力承接方」核心大航之一",
+      "keyMetric": "上海主基地 · C919首发主力 · 高财务杠杆",
       "oilSensitivity": "极高",
       "riskLevel": "高",
-      "note": "高杠杆+高财务弹性，需严控油价与汇率回撤"
+      "note": "长三角商务客源+日韩航线优势，但资产负债率在三大航中偏高，对油价与汇率回撤极度敏感"
     },
     {
       "code": "600009",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "上海机场",
       "camp": "airport",
       "campLabel": "枢纽机场 · 客流防守",
       "role": "稳健流量观察",
-      "keyMetric": "绑定国际客流 · 无航司成本杠杆",
+      "articleClue": "文中「绑定客流恢复、无航司运营杠杆、涨慢跌也慢」的枢纽机场代表",
+      "keyMetric": "中国第一国际门户 · 免税与航空性收费双驱动",
       "oilSensitivity": "极低",
       "riskLevel": "中低",
-      "note": "波动小于航司，免税扣点重塑后以稳健修复为主"
+      "note": "波动显著小于航司，适合追求国际客流稳健修复的防守型资金，但弹性弱于航司与租赁"
     },
     {
       "code": "600004",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "白云机场",
       "camp": "airport",
       "campLabel": "枢纽机场 · 客流防守",
       "role": "华南枢纽观察",
-      "keyMetric": "出入境吞吐量弹性",
+      "articleClue": "文中「机场板块：与客流强绑定、规避高油价冲击」的华南代表标的",
+      "keyMetric": "粤港澳大湾区国际枢纽 · 出入境吞吐量高增",
       "oilSensitivity": "极低",
       "riskLevel": "中低",
-      "note": "跟随大湾区国际客流复苏，赔率低于航司弹性仓"
+      "note": "受益华南出入境客流与免签政策红利，防守属性强，周期弹性不及航司"
     },
     {
       "code": "600221",
-      "market": "CN",
+      "market": "A股沪市",
       "name": "海航控股",
       "camp": "avoid",
       "campLabel": "高负债警示 · 困境回避",
       "role": "风控警示样本",
-      "keyMetric": "资产负债率极高 · 利息吞噬现金流",
+      "articleClue": "文中明确点名警示「资产负债率高达96.13%、现金流全拿去还利息、不适合博反转」",
+      "keyMetric": "资产负债率~96.13% · 巨额财务费用吞噬利润",
       "oilSensitivity": "极高",
       "riskLevel": "极高",
-      "note": "现金流优先偿债，警惕周期反转时的定增摊薄风险"
+      "note": "虽属民营控股但历史重整负债极重，警惕行业好转时的再融资/定增摊薄风险，坚决回避"
     }
   ]
 }
