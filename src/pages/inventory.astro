@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>库存管理 · 财经早餐</title>
+  </head>
+  <body>
+    <main>
+      <a href="/">← 财经早餐</a>
+      <header>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#155ac7"/>
+          <path fill="white" d="M6 7h5l5 8.5L21 7h5l-8 13v5h-4v-5Z"/>
+        </svg>
+        <h1>库存管理</h1>
+      </header>
+      <p role="status" id="connection">正在连接库存服务…</p>
+      <noscript>请启用 JavaScript 后重新打开此页面。</noscript>
+      <button hidden type="button" id="retry">重新连接</button>
+      <footer>内部试用 · 仅限授权同事登录</footer>
+    </main>
+    <script>
+      import { resolveInventoryLogin } from '../utils/inventory-entry';
+      const retry = document.querySelector<HTMLButtonElement>('#retry')!;
+      const message = document.querySelector<HTMLElement>('#connection')!;
+      async function connect() {
+        retry.hidden = true;
+        message.textContent = '正在连接库存服务…';
+        const login = await resolveInventoryLogin();
+        if (login) {
+          window.location.replace(login);
+          return;
+        }
+        message.textContent = '暂时连不上库存服务，请稍后重试。若仍无法连接，请联系管理员检查演示主机。';
+        retry.hidden = false;
+      }
+      retry.addEventListener('click', connect);
+      void connect();
+    </script>
+  </body>
+</html>
+<style>
+  * { box-sizing: border-box; }
+  body { display:grid; place-items:center; margin:0; min-height:100vh; min-height:100svh; padding:18px; font:15px/1.65 system-ui,sans-serif; background:#f1f5fa; color:#142339; }
+  main { width:min(100%,410px); padding:clamp(24px,6vw,36px); border:1px solid #dce4ec; border-radius:20px; background:white; box-shadow:0 12px 48px #18305b0d; }
+  header { display:flex; align-items:center; gap:12px; margin-top:28px; }
+  a { text-decoration:none; font-size:14px; color:#155ac7; }
+  svg { width:34px; }
+  h1 { margin:0; font-size:24px; }
+  p { color:#40536b; }
+  button { background:#155ac7; border:0; padding:11px 19px; font:inherit; color:white; border-radius:8px; cursor:pointer; }
+  footer { margin-top:26px; padding-top:15px; border-top:1px solid #e5ebf3; color:#586980; font-size:13px; }
+</style>
