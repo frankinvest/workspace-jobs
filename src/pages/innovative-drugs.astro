@@ -1,0 +1,179 @@
+---
+import '../styles/global.css'
+import {pool,groups} from '../utils/innovative-drugs'
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>创新药跟踪 · 财经早餐</title>
+  <meta name="description" content="跟踪创新药首发定价政策、国内研发与上市进展、研发服务订单和创新药 ETF。"/>
+</head>
+<body>
+<main>
+  <nav><a href="/">← 财经早餐</a><a href="/aviation">航空量化</a><a href="/minbao">民爆排雷</a><a href="/spring-film">春节档电影</a></nav>
+  <header>
+    <div>
+      <a href="/docs/jjc-20261222-001-原文">2026.12.22　财经早餐原文 ↗</a>
+      <h1>创新药跟踪</h1>
+      <p>从临床证据到首发挂网，跟踪 6 家企业和 2 只 ETF。</p>
+    </div>
+    <div class="policy">
+      <a href="https://www.nhsa.gov.cn/art/2026/12/21/art_109_23721.html"><small>开放首发申报 ↗</small><strong>2027.01.01</strong></a>
+      <a href="https://www.nhsa.gov.cn/art/2026/12/21/art_105_23720.html"><small>高档自评门槛 ↗</small><strong>≥ 90 / 150</strong></a>
+      <a href="https://www.nhsa.gov.cn/art/2026/12/21/art_104_23718.html"><small>首发价格稳定期 ↗</small><strong>3–6 年</strong></a>
+    </div>
+  </header>
+  <details>
+    <summary>怎样看首发价？　<span>药学基础 60 分 · 临床需求 50 分 · 循证证据 40 分</span></summary>
+    <p>企业自评达到 90 分可免交价格构成说明和经济性分析报告。高档、较高档可按批准状态享受相应稳定期，医保谈判价仍可能变化。本站未核实下列药物取得高分档。</p>
+    <p>核实顺序　上市申请受理 → 获批后查看企业自评公示 → 首发挂网价格 → 医院准入及销售。每个阶段都需单独确认，临床结果不能直接换算成分数。</p>
+  </details>
+  <section>
+    <div class="bar"><h2>标的观察池</h2><small role="status" id="sync">行情待加载</small><button id="refresh">↻ 刷新行情</button></div>
+    <div class="bar filters">
+      <div class="tabs">{groups.map(g=><button data-group={g} aria-pressed={g==='全部'?'true':'false'}>{g}</button>)}</div>
+      <input type="search" aria-label="搜索标的或药物" placeholder="公司、代码、药名或靶点"/>
+      <button id="reset">重置</button>
+    </div>
+    <div class="bar meta"><small>资料截至 2026-12-22 · 价格单位为元，涨跌幅相对昨收，行情可能延迟</small><b role="status" id="count">共 {pool.length} 项</b></div>
+    <div class="list">
+      {pool.map(x=><article data-code={x.code}>
+        <div>
+          <small class="tag">{x.group}</small> <small>{x.code}</small>
+          <h3>{x.name}</h3>
+          <output aria-label={x.name+'价格和涨跌幅'}>—</output>
+        </div>
+        <div>
+          <strong>{x.focus}</strong>
+          <p>{x.progress}</p>
+          <a href={x.source}>{x.date} · 查看依据 ↗</a>
+        </div>
+        <div>
+          <b>下一步关注</b>
+          <p>{x.next}</p>
+          <small>{x.risk}</small>
+        </div>
+      </article>)}
+    </div>
+    <p id="empty" hidden>没有匹配的标的，请切换分组或重置筛选。</p>
+  </section>
+  <footer>行情在页面可见时每分钟刷新。政策、产品和持仓资料按标注日期整理，后续进展以正式公告为准。展示顺序不代表投资评级。</footer>
+</main>
+<script>
+  import {pool,match,priceLabel} from '../utils/innovative-drugs'
+  const byId=(id:string)=>document.getElementById(id)!
+  const input=document.querySelector('input')!
+  const buttons=document.querySelectorAll<HTMLButtonElement>('[data-group]')
+  const rows=document.querySelectorAll('article')
+  let group='全部'
+  function filter(){
+    let n=0
+    rows.forEach((row,i)=>{
+      row.hidden=!match(pool[i],input.value,group)
+      if(!row.hidden)n++
+    })
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.group===group)))
+    byId('count').textContent='共 '+n+' 项'
+    byId('empty').hidden=n!==0
+  }
+  buttons.forEach(btn=>btn.onclick=()=>{group=btn.dataset.group!;filter()})
+  input.oninput=filter
+  byId('reset').onclick=()=>{input.value='';group='全部';filter()}
+  const refresh=byId('refresh') as HTMLButtonElement
+  const sync=byId('sync')
+  async function load(){
+    if(refresh.disabled)return
+    refresh.disabled=true
+    sync.textContent='行情加载中…'
+    try{
+      const res=await fetch('/api/price?codes='+pool.map(x=>x.code).join(','),{signal:AbortSignal.timeout(24000)})
+      if(!res.ok)throw Error()
+      const {prices,fetchedAt}=await res.json()
+      let n=0
+      rows.forEach((row,i)=>{
+        const item=prices?.[pool[i].code]
+        const out=row.querySelector('output')!
+        out.textContent=priceLabel(item,pool[i].group==='ETF')
+        out.className=''
+        if(out.textContent!=='—'){
+          n++
+          if(item.prevClose>0)out.className=item.currentPrice>item.prevClose?'up':item.currentPrice<item.prevClose?'down':''
+        }
+      })
+      const stamp=new Date(fetchedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
+      sync.textContent=n?(n===pool.length?'获取于 ':'部分行情 · ')+stamp+' 北京时间':'行情暂无数据'
+    }catch{
+      sync.textContent='行情请求失败，请重试'
+      rows.forEach(row=>{row.querySelector('output')!.textContent='—'})
+    }finally{refresh.disabled=false}
+  }
+  refresh.onclick=load
+  load()
+  setInterval(()=>{if(!document.hidden)load()},60000)
+</script>
+</body>
+</html>
+<style>
+  body{margin:0;background:#090d12;color:#edf6fa;font:15px/1.6 system-ui,sans-serif}
+  main{max-width:1200px;margin:auto;padding:18px 24px 48px}
+  nav,.bar,header,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+  nav{margin-bottom:18px;gap:20px}
+  nav a:first-child,.tabs,h2,.meta small{margin-right:auto}
+  a,b{color:#71dfcc;text-decoration:none;font-size:14px}
+  a:hover{text-decoration:underline}
+  header{justify-content:space-between;padding:28px 32px;background:radial-gradient(ellipse at 45% 130%,#105b59,transparent 65%),linear-gradient(120deg,#0b3435,#111b27);border:1px solid #25564f;border-radius:16px}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:clamp(30px,4vw,46px);letter-spacing:.03em}
+  h2{font-size:21px}
+  h3{font-size:18px;margin:5px 0}
+  .policy{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .policy a{border-left:1px solid #386060;padding-left:18px}
+  .policy strong{display:block;font-size:21px;color:#c9fff4}
+  details{margin:14px 0 26px;border:1px solid #27333e;border-radius:10px;background:#121a23;padding:13px 18px}
+  summary{cursor:pointer;color:#dbf2f1}
+  details p{margin-top:10px}
+  small,summary span,footer{color:#a9bac8;font-size:13px}
+  button,input{cursor:pointer;background:#151c25;border:1px solid #324051;border-radius:8px;padding:9px 14px;color:inherit;font-size:14px}
+  button:hover,button[aria-pressed=true]{background:#123a3a;color:#9ff4e2;border-color:#358e80}
+  :focus-visible{outline:2px solid #71dfcc;outline-offset:2px}
+  input{cursor:text;min-width:0;width:260px}
+  .filters{margin:15px 0}
+  .tabs{gap:7px}
+  .meta{margin-bottom:10px}
+  .list{background:#111821;border-radius:12px;overflow:hidden}
+  article:not([hidden]){display:grid;grid-template-columns:1fr 2.1fr 1.5fr;gap:24px;padding:21px 24px;align-items:center;border-bottom:1px solid #25313d}
+  article:hover{background:#151f29}
+  article p,details p{font-size:14px;color:#cad4e0;margin:5px 0}
+  article a{font-size:13px}
+  .tag{background:#163335;color:#83e8d6;padding:3px 6px;margin-right:5px;border-radius:4px}
+  output{font:600 16px/1.6 ui-monospace,monospace;white-space:pre-wrap}
+  .up{color:#ff8188}.down{color:#63df9e}
+  footer,#empty{padding:18px 0}
+  @media(max-width:920px){
+    article:not([hidden]){grid-template-columns:1fr 2fr;gap:12px}
+    article div:last-child{grid-column:2}
+    .policy{width:100%;margin-top:10px}
+  }
+  @media(max-width:680px){
+    main{padding:14px 12px 36px}
+    nav{gap:10px}nav a,small,summary span{font-size:12px}
+    header,details{padding:15px}
+    .policy{gap:4px}
+    .policy a{padding:0;border:0}
+    .policy small{font-size:11px}
+    .policy strong{font-size:16px}
+    summary span{display:block}
+    .bar{gap:8px}
+    .tabs,h2{width:100%}
+    button,input{padding:9px 8px}
+    input{flex:1;width:0}
+    #refresh{margin-left:auto}
+    article:not([hidden]){grid-template-columns:1fr;gap:10px;padding:16px}
+    article div:last-child{grid-column:auto}
+    article div:first-child{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
+    h3{grid-row:2;grid-column:1/3;font-size:16px}
+    output{grid-row:2;grid-column:3;font-size:14px}
+  }
+</style>

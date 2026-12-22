@@ -1,4 +1,5 @@
 ---
+import { pool } from '../utils/innovative-drugs';
 import { countdown, scheduled, stocks, films } from '../utils/spring-film';
 import aviationData from '../../data/aviation_cycle.json';
 import minbaoData from '../../data/minbao_cycle.json';
@@ -119,6 +120,17 @@ const mbScore = computeMinbaoBetaScore({
       </div>
       <a href="/spring-film" class="qh-btn qh-film-btn">进入春节档电影追踪 →</a>
     </article>
+    <article class="qh-card qh-card-drugs">
+      <div class="qh-card-top"><span class="qh-badge">2026-12-22 · 新药首发定价</span></div>
+      <h3 class="qh-card-title">💊 创新药跟踪</h3>
+      <p class="qh-card-desc">跟踪临床、上市申报与首发挂网，查看 A 股和 ETF 行情</p>
+      <div class="qh-kpis">
+        {['创新药','研发服务','ETF'].map(group=><div class="qh-kpi">
+          <span>{group}</span><strong>{pool.filter(x=>x.group===group).length} {group==='ETF'?'只':'家'}</strong>
+        </div>)}
+      </div>
+      <a href="/innovative-drugs" class="qh-btn qh-drugs-btn">进入创新药跟踪 →</a>
+    </article>
   </div>
 </section>
 <script>
@@ -158,7 +170,7 @@ const mbScore = computeMinbaoBetaScore({
 
   .qh-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 
@@ -289,7 +301,10 @@ const mbScore = computeMinbaoBetaScore({
   .qh-card-film { background: linear-gradient(135deg,#341528,#111318 60%); border-color:#75344e; }
   .qh-film-btn { background:#ae2955; }
   .qh-film-btn:hover { background:#c83465; }
-  @media (max-width: 1040px) {
+  .qh-card-drugs { background:linear-gradient(135deg,#0b3435,#111318 65%);border-color:#22645e }
+  .qh-drugs-btn {background:#086e66}
+  .qh-drugs-btn:hover {background:#098479}
+  @media (max-width: 800px) {
     .qh-grid { grid-template-columns: 1fr; }
   }
 </style>
