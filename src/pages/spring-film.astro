@@ -1,0 +1,181 @@
+---
+import '../styles/global.css'
+import {article, films, stocks, scheduled, countdown} from '../utils/spring-film'
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>2027 春节档电影追踪 · 财经早餐</title>
+  <meta name="description" content="查看春节档影片定档进度、A股出品与发行关系、股价和后续观察事项。"/>
+</head>
+<body>
+<main>
+  <nav><a href="/">← 财经早餐</a><a href="/aviation">航空量化</a><a href="/minbao">民爆排雷</a><a href={article}>12 月 22 日早报 ↗</a></nav>
+  <header>
+    <div>
+      <b>2027.02.06　/　大年初一</b>
+      <h1>春节档电影追踪</h1>
+      <p>{scheduled} 部已定档　·　{films.length-scheduled} 部待定　·　{stocks.length} 只关联 A 股</p>
+    </div>
+    <div class="ticket"><small>距大年初一</small><strong id="days">{countdown()}</strong></div>
+  </header>
+  <section>
+    <div class="row"><h2>关联 A 股</h2><small id="sync" role="status">行情待加载</small><button id="refresh">↻ 刷新行情</button></div>
+    <div class="stocks">
+      {stocks.map(s=>{
+        const list=films.filter(f=>f.roles.some(([code])=>code===s.code))
+        return <button data-code={s.code} aria-pressed="false">
+          <strong>{s.name}</strong> <small>{s.code}</small>
+          <output>—</output>
+          <small>关联 {list.length} 部 · 已定档 {list.filter(f=>f.fixed).length} 部</small>
+        </button>
+      })}
+    </div>
+    <p>点选股票筛选下方片单。行情可能延迟，关联数量不代表投资比例或收益。</p>
+  </section>
+  <section>
+    <div class="row">
+      <h2>影片与出品方</h2>
+      <input type="search" aria-label="搜索影片或股票" placeholder="片名、股票名称或代码"/>
+      <select aria-label="春节档状态"><option value="all">全部档期</option><option value="yes">已定档</option><option value="no">待定档</option></select>
+      <button id="reset">重置</button>
+    </div>
+    <div class="row meta"><small>资料核实于 2026-12-22 · 预期来自早报作者，点击角色查看依据</small><b id="count" role="status">共 {films.length} 部</b></div>
+    <div class="list">
+      {films.map(f=><article>
+        <div><small class:list={{fixed:f.fixed}}>{f.fixed?'已定档 · 02/06':'待定档'}</small>
+          <h3>{f.title}</h3><p>{f.note}　<a href={f.source[1]}>{f.source[0]} ↗</a></p></div>
+        <div class="roles">{f.roles.length?f.roles.map(([code,role,link])=>
+          <a href={link}>{stocks.find(s=>s.code===code)?.name} · {role} ↗</a>):<span>暂无已核实的直接 A 股标的</span>}</div>
+        <div><p class="view">{f.outlook}</p><small>关注　{f.watch}</small></div>
+      </article>)}
+    </div>
+    <p id="empty" hidden>没有符合条件的影片，请调整档期或重置筛选。</p>
+    <footer>备案仅说明参与立项，不能据此推算分账。待定影片可能改档，票房预期不构成投资建议。<a href={article}>查看早报原文 ↗</a></footer>
+  </section>
+</main>
+<script>
+  import {films,stocks,matches,quote,countdown} from '../utils/spring-film'
+  const byId=(id:string)=>document.getElementById(id)!
+  const tick=()=>{byId('days').textContent=countdown()}
+  tick()
+  setInterval(tick,60000)
+  const input=document.querySelector('input')!
+  const status=document.querySelector('select')!
+  const cards=document.querySelectorAll<HTMLButtonElement>('[data-code]')
+  function apply(){
+    let visible=0
+    document.querySelectorAll('article').forEach((row,i)=>{
+      row.hidden=!matches(films[i],input.value,status.value)
+      if(!row.hidden) visible++
+    })
+    cards.forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.code===input.value)))
+    byId('count').textContent='共 '+visible+' 部'
+    byId('empty').hidden=visible!==0
+  }
+  input.oninput=apply
+  status.onchange=apply
+  cards.forEach(card=>card.onclick=()=>{
+    input.value=input.value===card.dataset.code?'':card.dataset.code!
+    apply()
+  })
+  byId('reset').onclick=()=>{input.value='';status.value='all';apply()}
+  const refresh=byId('refresh') as HTMLButtonElement
+  async function load(){
+    if(refresh.disabled)return
+    refresh.disabled=true
+    const sync=byId('sync')
+    sync.textContent='行情加载中…'
+    try{
+      const res=await fetch('/api/price?codes='+stocks.map(s=>s.code).join(','),{signal:AbortSignal.timeout(23000)})
+      if(!res.ok)throw Error()
+      const {prices,fetchedAt}=await res.json()
+      let valid=0
+      cards.forEach(card=>{
+        const item=prices?.[card.dataset.code!]
+        const out=card.querySelector('output')!
+        out.textContent=quote(item)
+        out.className=''
+        if(out.textContent!=='—'){
+          valid++
+          if(item.prevClose>0)out.className=item.currentPrice>item.prevClose?'up':item.currentPrice<item.prevClose?'down':''
+        }
+      })
+      const stamp=new Date(fetchedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
+      sync.textContent=valid?(valid<cards.length?'部分行情 · ':'获取于 ')+stamp+' 北京时间':'行情暂无数据'
+    }catch{
+      sync.textContent='行情请求失败，请重试'
+      cards.forEach(c=>{c.querySelector('output')!.textContent='—'})
+    }finally{refresh.disabled=false}
+  }
+  refresh.onclick=load
+  load()
+  setInterval(()=>{if(!document.hidden)load()},60000)
+</script>
+</body>
+</html>
+<style>
+  body{margin:0;background:#090c11;color:#f8f5f6;font:15px/1.55 system-ui,sans-serif}
+  main{max-width:1180px;margin:auto;padding:20px 24px 60px}
+  h1,h2,h3,p{margin:0}
+  nav,.row,header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  nav{font-size:14px;margin-bottom:18px;gap:20px}
+  nav a:last-child,h2,.meta small{margin-right:auto}
+  nav a:first-child{margin-right:auto}
+  nav a:last-child{margin-right:0}
+  a{color:#ffadbd;text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{justify-content:space-between;background:radial-gradient(ellipse at 70% 110%,#7e1538,transparent 62%),linear-gradient(110deg,#361520,#191117);border:1px solid #663045;border-radius:16px;padding:28px 36px;overflow:hidden}
+  h1{font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:.02em}
+  b,.ticket strong{color:#ffca86;font-variant-numeric:tabular-nums}
+  header p{color:#f5d7df}
+  .ticket{text-align:center;border-left:2px dashed #985363;padding:8px 38px 8px 70px}
+  .ticket strong{display:block;font-size:38px}
+  section{margin-top:26px}
+  h2{font-size:20px}
+  h3{font-size:18px;margin:3px 0}
+  p,small,footer,.roles{color:#abb6c7;font-size:13px}
+  input,select,button{background:#151923;border:1px solid #333946;color:inherit;border-radius:9px;padding:9px 13px;font:inherit;font-size:14px;cursor:pointer}
+  input{cursor:text;min-width:0}
+  button:hover,button[aria-pressed=true]{border-color:#ff7494;background:#351a29}
+  :focus-visible{outline:2px solid #ffca86;outline-offset:2px}
+  .stocks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 8px}
+  .stocks button{text-align:left;padding:16px}
+  .stocks strong{font-size:17px;margin-right:6px}
+  output{display:block;font:600 17px/2.2 ui-monospace,monospace;white-space:pre-wrap}
+  .up{color:#ff7881}.down,.fixed{color:#65e0b3}
+  .meta{margin:13px 0}
+  .list{background:#11151e;border-radius:14px;overflow:hidden}
+  article:not([hidden]){display:grid;grid-template-columns:1.2fr 1fr 1.25fr;align-items:center;gap:18px;padding:18px 22px;border-bottom:1px solid #272e39}
+  article:hover{background:#171c26}
+  article small:not(.fixed){color:#e8b97c}
+  .roles{display:flex;gap:7px;flex-wrap:wrap}
+  .roles a{padding:5px 9px;border-radius:6px;background:#311d2a}
+  .view{font-size:15px;color:#e2e7f0;margin-bottom:6px}
+  footer,#empty{padding:20px 0}
+  @media(max-width:850px){
+    .stocks{grid-template-columns:repeat(2,1fr)}
+    article:not([hidden]){grid-template-columns:1fr;gap:10px}
+    .ticket{padding:6px 12px 6px 24px}
+  }
+  @media(max-width:620px){
+    main{padding:16px 12px 40px}
+    nav{gap:10px;font-size:12px}
+    header{padding:18px;gap:8px}
+    .ticket{border:0;border-top:1px dashed #ac6279;display:flex;align-items:center;gap:10px;width:100%;padding:8px 0 0}
+    .ticket strong{font-size:22px}
+    .stocks{gap:8px}
+    .stocks button{padding:10px 8px}
+    .stocks strong{font-size:15px}
+    small,.stocks small{font-size:12px}
+    output{font-size:14px}
+    .row{gap:7px}
+    .row h2{width:100%}
+    #refresh{margin-left:auto}
+    input{flex:1;width:0}
+    button,select,input{padding:9px 7px}
+    article:not([hidden]){padding:16px}
+  }
+</style>

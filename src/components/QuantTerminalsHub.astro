@@ -1,4 +1,5 @@
 ---
+import { countdown, scheduled, stocks, films } from '../utils/spring-film';
 import aviationData from '../../data/aviation_cycle.json';
 import minbaoData from '../../data/minbao_cycle.json';
 import { computeCycleScore } from '../utils/aviation-quant';
@@ -34,7 +35,7 @@ const mbScore = computeMinbaoBetaScore({
 <section class="quant-hub" aria-label="专题行业量化终端">
   <div class="qh-header">
     <h2 class="qh-title">📡 专题行业量化终端</h2>
-    <span class="qh-sub">基于周末深度行业研报构建 · 实时商品/汇率/A股数据驱动</span>
+    <span class="qh-sub">行业研报与早报专题 · 行情动态更新</span>
   </div>
 
   <div class="qh-grid">
@@ -107,8 +108,26 @@ const mbScore = computeMinbaoBetaScore({
         <span aria-hidden="true">→</span>
       </a>
     </article>
+    <article class="qh-card qh-card-film">
+      <div class="qh-card-top"><span class="qh-badge">2027-02-06 · 大年初一</span></div>
+      <h3 class="qh-card-title">🎬 春节档电影追踪</h3>
+      <p class="qh-card-desc">从影片查出品方，从个股查片单 · 跟踪定档、宣发与预售</p>
+      <div class="qh-kpis">
+        <div class="qh-kpi"><span>距初一</span><strong id="film-clock" class="amber">{countdown()}</strong></div>
+        <div class="qh-kpi"><span>已定档 / 跟踪</span><strong>{scheduled} / {films.length}</strong></div>
+        <div class="qh-kpi"><span>关联 A 股</span><strong>{stocks.length} 只</strong></div>
+      </div>
+      <a href="/spring-film" class="qh-btn qh-film-btn">进入春节档电影追踪 →</a>
+    </article>
   </div>
 </section>
+<script>
+  import {countdown} from '../utils/spring-film'
+  const clock=document.getElementById('film-clock')!
+  const tick=()=>{clock.textContent=countdown()}
+  tick()
+  setInterval(tick,60000)
+</script>
 
 <style is:global>
   .quant-hub {
@@ -139,7 +158,7 @@ const mbScore = computeMinbaoBetaScore({
 
   .qh-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
@@ -267,7 +286,10 @@ const mbScore = computeMinbaoBetaScore({
   }
   .qh-btn-amber:hover { background: #d97706; }
 
-  @media (max-width: 900px) {
+  .qh-card-film { background: linear-gradient(135deg,#341528,#111318 60%); border-color:#75344e; }
+  .qh-film-btn { background:#ae2955; }
+  .qh-film-btn:hover { background:#c83465; }
+  @media (max-width: 1040px) {
     .qh-grid { grid-template-columns: 1fr; }
   }
 </style>

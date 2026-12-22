@@ -204,6 +204,7 @@ const tldrItems = (tldrDoc?.data as any)?.tldr
           <a href="#markets" class="nav-link">纵横东西</a>
           <a href="/aviation" class="nav-link nav-link-quant">✈️ 航空量化</a>
           <a href="/minbao" class="nav-link nav-link-quant">🧨 民爆量化</a>
+          <a href="/spring-film" class="nav-link nav-link-quant">🎬 春节档电影</a>
           <a href="/inventory" class="nav-link nav-link-quant">库存管理</a>
           <a href="#articles" class="nav-link">历史早报</a>
           <a href="#portfolio" class="nav-link">持仓</a>
@@ -256,6 +257,7 @@ const tldrItems = (tldrDoc?.data as any)?.tldr
             <span class="hero-pill">⏱️ 每日 08:00 自动更新</span>
             <a href="/aviation" class="hero-pill hero-pill-accent">✈️ 航空量化 →</a>
             <a href="/minbao" class="hero-pill hero-pill-accent">🧨 民爆排雷 →</a>
+            <a href="/spring-film" class="hero-pill hero-pill-accent">🎬 春节档电影 →</a>
             <a href="/inventory" class="hero-pill hero-pill-accent">库存管理 →</a>
           </div>
         </div>
@@ -324,7 +326,7 @@ const tldrItems = (tldrDoc?.data as any)?.tldr
         <GlobalMarketsBoard />
       </div>
 
-      {/* 专题行业量化终端矩阵（航空周期 /aviation + 民爆排雷 /minbao） */}
+      {/* 专题行业量化终端矩阵 */}
       <QuantTerminalsHub />
 
       <!-- 主内容区: 左 2/3 文章 + 右 1/3 Frank 持仓 sidebar (移动端堆叠) -->
@@ -382,7 +384,8 @@ const tldrItems = (tldrDoc?.data as any)?.tldr
           财经早餐 · 由 <a href="https://astro.build" target="_blank" rel="noopener">Astro</a> +{' '}
           <a href="https://vercel.com" target="_blank" rel="noopener">Vercel</a> 驱动 ·{' '}
           <a href="/aviation">航空量化终端</a> ·{' '}
-          <a href="/minbao">民爆排雷终端</a>
+          <a href="/minbao">民爆排雷终端</a> ·{' '}
+          <a href="/spring-film">春节档电影追踪</a>
         </p>
         <p class="build-info">构建版本 (UTC+8): {buildTime}</p>
       </footer>
